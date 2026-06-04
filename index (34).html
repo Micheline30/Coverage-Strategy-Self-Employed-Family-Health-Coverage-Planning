@@ -1,0 +1,3793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coverage Strategy Tool</title>
+<style>
+  /* ============================================================
+     TYPOGRAPHY & COLOR SYSTEM
+     ============================================================ */
+  :root {
+    --navy: #0F1F3F;
+    --navy-light: #1F3A5F;
+    --gold: #B8860B;
+    --gold-light: #DAA520;
+    --sage: #5C7A5C;
+    --sage-light: #D8E2D5;
+    --coral: #B85450;
+    --cream: #FAF8F5;
+    --cream-2: #F5F1EB;
+    --paper: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink-soft: #4A4A4A;
+    --ink-muted: #6B6B6B;
+    --rule: #D8D2C7;
+    --rule-soft: #E8E4DC;
+    --warm-bg: #FFF8E7;
+    --warn-bg: #FFF4E6;
+    --warn-ink: #8B4513;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--cream);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: Georgia, "Times New Roman", Times, serif;
+    color: var(--navy);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h1 { font-size: 32px; line-height: 1.2; }
+  h2 { font-size: 22px; line-height: 1.3; margin-bottom: 8px; }
+  h3 { font-size: 17px; line-height: 1.3; }
+  h4 { font-size: 14px; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+
+  /* ============================================================
+     LAYOUT
+     ============================================================ */
+  .app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--navy);
+    color: var(--cream);
+    padding: 14px 0;
+    border-bottom: 4px solid var(--gold);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .brand-mark {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs button {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid transparent;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.02em;
+    transition: all 0.15s;
+  }
+  nav.tabs button:hover { background: rgba(255,255,255,0.08); }
+  nav.tabs button.active {
+    background: var(--cream);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  main {
+    flex: 1;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .footer {
+    border-top: 1px solid var(--rule);
+    background: var(--cream-2);
+    padding: 18px 32px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .footer .branding-input {
+    display: inline;
+    margin: 0 4px;
+  }
+
+  /* ============================================================
+     BUTTONS & CONTROLS
+     ============================================================ */
+  button.btn {
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  button.btn:hover { background: var(--navy-light); }
+  button.btn-gold { background: var(--gold); }
+  button.btn-gold:hover { background: var(--gold-light); }
+  button.btn-ghost {
+    background: transparent;
+    color: var(--navy);
+    border: 1px solid var(--rule);
+  }
+  button.btn-ghost:hover { background: var(--cream-2); border-color: var(--navy); }
+  button.btn-danger { background: transparent; color: var(--coral); border: 1px solid var(--coral); }
+  button.btn-danger:hover { background: var(--coral); color: white; }
+  button.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  input[type="text"], input[type="date"], input[type="number"], input[type="email"], input[type="tel"], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(15,31,63,0.08);
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+  label .req { color: var(--coral); }
+
+  .checkrow { display: flex; align-items: flex-start; gap: 9px; margin: 6px 0; cursor: pointer; }
+  .checkrow input[type="checkbox"], .checkrow input[type="radio"] { margin-top: 3px; cursor: pointer; }
+  .checkrow span { font-size: 14px; }
+
+  /* ============================================================
+     CARDS & PANELS
+     ============================================================ */
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .panel.tight { padding: 18px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .field { margin-bottom: 14px; }
+  .field-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
+  .field-row > * { flex: 1; min-width: 180px; }
+
+  /* ============================================================
+     DASHBOARD
+     ============================================================ */
+  .hero {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--gold);
+    padding: 32px 36px;
+    margin-bottom: 28px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .hero p { margin-top: 10px; color: var(--ink-soft); max-width: 720px; font-size: 15px; }
+  .hero-actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .stat {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 18px 20px;
+    border-radius: 4px;
+  }
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .stat-value {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    color: var(--navy);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .client-list { display: flex; flex-direction: column; gap: 10px; }
+  .client-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 18px 22px;
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 18px;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .client-card:hover { border-color: var(--navy); background: var(--cream-2); }
+  .client-card-name {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .client-card-meta { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .badge-draft { background: var(--warm-bg); color: var(--warn-ink); border: 1px solid #E8C9A0; }
+  .badge-complete { background: var(--sage-light); color: #2C4A2C; border: 1px solid var(--sage); }
+  .badge-A { background: #E8F0E5; color: #2C4A2C; }
+  .badge-B { background: #E5EDF7; color: #1A3A6B; }
+  .badge-C { background: #F7EFE0; color: #6B4A1A; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-muted);
+  }
+  .empty-state h3 { color: var(--navy); margin-bottom: 8px; }
+
+  /* ============================================================
+     INTAKE FORM
+     ============================================================ */
+  .intake-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .intake-header h1 { font-size: 28px; }
+  .save-indicator {
+    font-size: 12px;
+    color: var(--sage);
+    font-style: italic;
+  }
+  .save-indicator.dirty { color: var(--coral); }
+
+  .section-nav {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px;
+    display: flex;
+    gap: 4px;
+    margin-bottom: 22px;
+    overflow-x: auto;
+  }
+  .section-nav button {
+    background: transparent;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .section-nav button:hover { background: var(--cream-2); }
+  .section-nav button.active { background: var(--navy); color: white; }
+  .section-nav button .num {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--rule-soft);
+    color: var(--ink-muted);
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+    margin-right: 6px;
+    font-weight: 600;
+  }
+  .section-nav button.active .num { background: var(--gold); color: white; }
+  .section-nav button.done .num { background: var(--sage); color: white; }
+
+  .dependents-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .dependents-table th {
+    text-align: left;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--cream-2);
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--rule);
+  }
+  .dependents-table td { padding: 6px; border-bottom: 1px solid var(--rule-soft); }
+  .dependents-table input { font-size: 13px; padding: 6px 8px; }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .help-text {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .info-box {
+    background: var(--cream-2);
+    border-left: 3px solid var(--navy);
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .info-box.warn {
+    background: var(--warn-bg);
+    border-left-color: var(--warn-ink);
+    color: var(--warn-ink);
+  }
+
+  /* ============================================================
+     RECOMMENDATION VIEW
+     ============================================================ */
+  .reco-hero {
+    background: var(--navy);
+    color: var(--cream);
+    padding: 36px 40px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .reco-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 8px; height: 100%;
+    background: var(--gold);
+  }
+  .reco-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .reco-hero h1 { color: var(--cream); font-size: 32px; margin-bottom: 6px; }
+  .reco-hero .reco-sub { color: rgba(255,255,255,0.75); font-size: 15px; }
+
+  .reco-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 28px 0 0; }
+  .reco-summary-item {
+    background: rgba(255,255,255,0.06);
+    padding: 14px 16px;
+    border-radius: 4px;
+  }
+  .reco-summary-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold-light);
+    font-weight: 600;
+  }
+  .reco-summary-value {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    color: white;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .reasoning-list { padding-left: 0; list-style: none; }
+  .reasoning-list li {
+    padding: 10px 0 10px 28px;
+    border-bottom: 1px solid var(--rule-soft);
+    position: relative;
+    font-size: 14px;
+  }
+  .reasoning-list li:last-child { border-bottom: none; }
+  .reasoning-list li::before {
+    content: '◆';
+    position: absolute;
+    left: 4px;
+    top: 10px;
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  /* ============================================================
+     COMPARISON TABLE
+     ============================================================ */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--paper);
+    font-size: 13px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .compare-table th {
+    background: var(--navy);
+    color: white;
+    text-align: left;
+    font-family: Georgia, serif;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .compare-table th.feature-col { background: var(--navy-light); width: 200px; }
+  .compare-table td.feature-label {
+    background: var(--cream-2);
+    font-weight: 600;
+    color: var(--navy);
+    width: 200px;
+  }
+  .compare-table td.recommended {
+    background: #FBF7EE;
+    border-left: 3px solid var(--gold);
+    border-right: 3px solid var(--gold);
+  }
+  .compare-table tr.recommended-header th.recommended {
+    background: var(--gold);
+    position: relative;
+  }
+  .compare-table tr.recommended-header th.recommended::after {
+    content: 'RECOMMENDED';
+    position: absolute;
+    top: 4px; right: 8px;
+    font-size: 9px;
+    background: white;
+    color: var(--gold);
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    font-family: -apple-system, sans-serif;
+  }
+
+  /* ============================================================
+     DISCLOSURES
+     ============================================================ */
+  .disclosures {
+    background: var(--warn-bg);
+    border: 1px solid #E8C9A0;
+    padding: 18px 22px;
+    border-radius: 4px;
+    margin: 20px 0;
+    font-size: 12px;
+    color: var(--warn-ink);
+  }
+  .disclosures h4 { color: var(--warn-ink); margin-bottom: 10px; }
+  .disclosures p { margin-bottom: 6px; line-height: 1.55; }
+  .disclosures p::before { content: '• '; }
+
+  /* ============================================================
+     CLIENT REPORT (PRINT VIEW)
+     ============================================================ */
+  .report-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    background: var(--cream-2);
+    padding: 16px 20px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+  .report-meta-item { font-size: 13px; }
+  .report-meta-item .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .report-meta-item .val { color: var(--navy); font-weight: 600; }
+
+  /* ============================================================
+     SIGNATURE BLOCK
+     ============================================================ */
+  .sig-block { margin-top: 32px; }
+  .sig-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    margin-bottom: 28px;
+  }
+  .sig-line {
+    border-bottom: 1px solid var(--ink);
+    height: 40px;
+  }
+  .sig-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  /* ============================================================
+     MODAL
+     ============================================================ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,31,63,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 28px 32px;
+    max-width: 480px;
+    width: 90%;
+    border-top: 4px solid var(--gold);
+  }
+  .modal h3 { margin-bottom: 12px; }
+  .modal-actions {
+    margin-top: 22px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--navy);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 4px;
+    border-left: 4px solid var(--gold);
+    font-size: 13px;
+    z-index: 200;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  /* ============================================================
+     PRINT STYLES
+     ============================================================ */
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .topbar, .footer, nav.tabs, .section-nav, .nav-buttons,
+    .hero-actions, .modal-backdrop, .toast, .no-print { display: none !important; }
+    main { padding: 0; max-width: 100%; }
+    .panel { border: none; padding: 0 0 20px; page-break-inside: avoid; }
+    .reco-hero { background: white !important; color: var(--ink) !important; border: 2px solid var(--navy); }
+    .reco-hero h1, .reco-hero .reco-eyebrow, .reco-hero .reco-sub { color: var(--navy) !important; }
+    .reco-summary-item { background: var(--cream-2) !important; }
+    .reco-summary-label { color: var(--navy) !important; }
+    .reco-summary-value { color: var(--navy) !important; }
+    h1 { font-size: 22pt; }
+    h2 { font-size: 14pt; }
+    h3 { font-size: 12pt; }
+    .compare-table { font-size: 9pt; }
+    .compare-table th { background: var(--navy) !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .compare-table td.recommended { background: #FBF7EE !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .disclosures { background: white !important; border: 1px solid var(--ink) !important; }
+    .sig-canvas-wrap, .sig-actions { display: none !important; }
+    .sig-pad-section { border: none; padding: 0; margin-bottom: 32px; }
+    .sig-display { background: white !important; border-bottom: 1px solid var(--ink) !important; border-top: none; border-left: none; border-right: none; border-radius: 0; padding: 4px 0; }
+    .med-list { border: 1px solid var(--ink) !important; }
+    .med-row { font-size: 10pt; }
+    .med-row:nth-child(odd) { background: white !important; }
+    .cost-stack { border: 1px solid var(--ink) !important; }
+    .cost-stack-row { font-size: 10pt; }
+    .cost-stack-row.cost-stack-header,
+    .cost-stack-row.cost-stack-total {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .cost-stack-row input { border: none !important; background: transparent !important; padding: 0 !important; }
+    .cost-stack-add-row { display: none !important; }
+    .cost-stack-actions { display: none !important; }
+    .savings-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* One-pager specific print: only print the one-pager when in that view */
+    body.onepager-mode .topbar,
+    body.onepager-mode .footer,
+    body.onepager-mode .panel,
+    body.onepager-mode .no-print { display: none !important; }
+    body.onepager-mode .onepager { border: none; padding: 0; }
+    body.onepager-mode .onepager-cost-summary {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    @page { margin: 0.6in; size: letter; }
+  }
+
+  /* ============================================================
+     COST STACK CALCULATOR
+     ============================================================ */
+  .cost-stack {
+    margin-top: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .cost-stack-row {
+    display: grid;
+    grid-template-columns: 1fr 130px 120px 40px;
+    gap: 12px;
+    padding: 10px 14px;
+    align-items: center;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 14px;
+  }
+  .cost-stack-row:nth-child(odd) { background: var(--cream-2); }
+  .cost-stack-row.cost-stack-header {
+    background: var(--navy);
+    color: var(--paper);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .cost-stack-row.cost-stack-total {
+    background: var(--gold);
+    color: var(--paper);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .cost-stack-row.cost-stack-comparison {
+    background: var(--cream-2);
+    font-style: italic;
+  }
+  .cost-stack-row input[type="text"],
+  .cost-stack-row input[type="number"] {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--paper);
+    text-align: right;
+  }
+  .cost-stack-row .label-input {
+    text-align: left;
+  }
+  .cost-stack-row .annual {
+    color: var(--ink-muted);
+    text-align: right;
+    font-size: 13px;
+  }
+  .cost-stack-row.cost-stack-total .annual { color: var(--paper); }
+  .cost-stack-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    justify-content: flex-end;
+  }
+  .cost-stack-add-row {
+    padding: 10px 14px;
+    background: var(--cream);
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+  }
+  .cost-stack-add-row button {
+    background: transparent;
+    color: var(--gold);
+    border: 1px dashed var(--gold);
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cost-stack-add-row button:hover { background: var(--cream-2); }
+  .cost-stack-savings {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .savings-card {
+    background: var(--cream-2);
+    border-left: 4px solid var(--gold);
+    padding: 14px 16px;
+    border-radius: 4px;
+  }
+  .savings-card .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .savings-card .val {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .savings-card .sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  /* ============================================================
+     CLIENT ONE-PAGER
+     ============================================================ */
+  .onepager {
+    background: var(--paper);
+    padding: 40px 48px;
+    max-width: 850px;
+    margin: 0 auto;
+    border: 1px solid var(--rule);
+    min-height: 11in;
+  }
+  .onepager-header {
+    border-bottom: 3px solid var(--gold);
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+  }
+  .onepager-header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .onepager-header h1 {
+    font-family: Georgia, serif;
+    font-size: 26px;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .onepager-header .sub {
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .onepager-section {
+    margin-bottom: 18px;
+  }
+  .onepager-section h2 {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .onepager-section p { font-size: 13px; line-height: 1.55; }
+  .onepager-section ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .onepager-section li {
+    padding: 4px 0 4px 18px;
+    position: relative;
+    font-size: 13px;
+  }
+  .onepager-section li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: bold;
+  }
+  .onepager-section li.exclude::before {
+    content: '✗';
+    color: var(--coral);
+  }
+  .onepager-cost-summary {
+    background: var(--navy);
+    color: var(--paper);
+    padding: 18px 22px;
+    border-radius: 4px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .onepager-cost-summary .item .lbl {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .onepager-cost-summary .item .val {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .onepager-footer {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 720px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .topbar-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+    main { padding: 20px 16px; }
+    .panel { padding: 20px; }
+    .reco-summary { grid-template-columns: 1fr; }
+    .client-card { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* ============================================================
+     AUTOCOMPLETE
+     ============================================================ */
+  .autocomplete-wrap {
+    position: relative;
+  }
+  .autocomplete-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    max-height: 280px;
+    overflow-y: auto;
+    z-index: 50;
+    display: none;
+  }
+  .autocomplete-dropdown.visible { display: block; }
+  .ac-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:hover, .ac-item.highlighted {
+    background: var(--cream-2);
+  }
+  .ac-item strong {
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .ac-brand {
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-style: italic;
+  }
+  .ac-no-match {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  /* ============================================================
+     MEDICATION LIST
+     ============================================================ */
+  .med-list {
+    margin-top: 8px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .med-list-empty {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-style: italic;
+    background: var(--cream-2);
+  }
+  .med-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.4fr 1.4fr auto;
+    gap: 12px;
+    padding: 10px 14px;
+    align-items: center;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 14px;
+  }
+  .med-row:last-child { border-bottom: none; }
+  .med-row:nth-child(odd) { background: var(--cream-2); }
+  .med-row-name {
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .med-row-brand {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-left: 4px;
+  }
+  .med-row-meta {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .med-add-form {
+    background: var(--cream-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 18px;
+    margin-top: 12px;
+  }
+  .med-add-form h4 {
+    color: var(--navy);
+    font-family: Georgia, serif;
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .med-form-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  /* ============================================================
+     SIGNATURE PAD
+     ============================================================ */
+  .sig-pad-section {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .sig-pad-section h3 {
+    font-size: 15px;
+    margin-bottom: 4px;
+    font-family: Georgia, serif;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--navy);
+  }
+  .sig-pad-helper {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+  .sig-canvas-wrap {
+    position: relative;
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .sig-canvas {
+    display: block;
+    width: 100%;
+    height: 120px;
+    touch-action: none;
+    background: linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule-soft) 100%);
+    cursor: crosshair;
+  }
+  .sig-canvas-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    font-style: italic;
+    font-size: 13px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .sig-canvas-placeholder.hidden { display: none; }
+  .sig-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .sig-status {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-left: auto;
+  }
+  .sig-status.saved { color: var(--sage); font-weight: 600; }
+  .sig-display {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 4px;
+  }
+  .sig-display img {
+    display: block;
+    max-width: 100%;
+    max-height: 110px;
+  }
+  .sig-display-meta {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">Coverage Strategy</div>
+        <div class="brand-sub">Self-Employed &amp; Family Health Coverage Planning</div>
+      </div>
+      <nav class="tabs">
+        <button id="nav-dashboard" onclick="goTo('dashboard')">Dashboard</button>
+        <button id="nav-comparison" onclick="goTo('comparison')">Compare options</button>
+        <button id="nav-help" onclick="goTo('help')">Help</button>
+      </nav>
+    </div>
+  </div>
+
+  <main id="main"></main>
+
+  <div class="footer no-print">
+    <span contenteditable="true" class="branding-input" data-key="agencyName">[Your Agency Name]</span>
+    &nbsp;•&nbsp;
+    <span contenteditable="true" class="branding-input" data-key="agentName">[Your Name, Licensed Insurance Producer]</span>
+    &nbsp;•&nbsp;
+    <span contenteditable="true" class="branding-input" data-key="agentPhone">[Phone]</span>
+    &nbsp;•&nbsp;
+    <span contenteditable="true" class="branding-input" data-key="agentEmail">[Email]</span>
+    <div style="margin-top:6px; font-size:11px; opacity:0.7;">Click any bracketed field to edit. Data auto-saves to this browser.</div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS & DATA
+// ============================================================
+const FPL_2026 = { 1: 15650, 2: 21150, 3: 26650, 4: 32150, 5: 37650, 6: 43150, 7: 48650, 8: 54150 };
+const FPL_400 = { 1: 62600, 2: 84600, 3: 106600, 4: 128600, 5: 150600, 6: 172600 };
+
+const SECTIONS = [
+  { id: 'client',   label: 'Client info' },
+  { id: 'household', label: 'Household' },
+  { id: 'business', label: 'Business & income' },
+  { id: 'current',  label: 'Current coverage' },
+  { id: 'health',   label: 'Health profile' },
+  { id: 'share',    label: 'Health share fit' },
+  { id: 'prefs',    label: 'Preferences' },
+  { id: 'finance',  label: 'Finances' },
+  { id: 'notes',    label: 'Producer notes' }
+];
+
+// Medication database — generic name followed by common brand names.
+// ~280 commonly prescribed medications in the US, covering top conditions:
+// cardiovascular, diabetes, thyroid, GI, respiratory, mental health, pain, antibiotics, etc.
+const MEDS = [
+  // Cholesterol / cardiovascular
+  ['Atorvastatin', 'Lipitor'], ['Rosuvastatin', 'Crestor'], ['Simvastatin', 'Zocor'],
+  ['Pravastatin', 'Pravachol'], ['Lovastatin', 'Mevacor'], ['Pitavastatin', 'Livalo'],
+  ['Ezetimibe', 'Zetia'], ['Fenofibrate', 'Tricor', 'Trilipix'], ['Gemfibrozil', 'Lopid'],
+  ['Niacin', 'Niaspan'], ['Cholestyramine', 'Questran'], ['Colesevelam', 'Welchol'],
+  ['Alirocumab', 'Praluent'], ['Evolocumab', 'Repatha'], ['Icosapent ethyl', 'Vascepa'],
+  // ACE inhibitors / ARBs
+  ['Lisinopril', 'Prinivil', 'Zestril'], ['Enalapril', 'Vasotec'], ['Ramipril', 'Altace'],
+  ['Benazepril', 'Lotensin'], ['Quinapril', 'Accupril'], ['Fosinopril', 'Monopril'],
+  ['Losartan', 'Cozaar'], ['Valsartan', 'Diovan'], ['Olmesartan', 'Benicar'],
+  ['Telmisartan', 'Micardis'], ['Irbesartan', 'Avapro'], ['Candesartan', 'Atacand'],
+  ['Sacubitril-valsartan', 'Entresto'],
+  // Beta blockers / CCBs / other antihypertensives
+  ['Metoprolol tartrate', 'Lopressor'], ['Metoprolol succinate', 'Toprol XL'],
+  ['Atenolol', 'Tenormin'], ['Carvedilol', 'Coreg'], ['Bisoprolol', 'Zebeta'],
+  ['Nebivolol', 'Bystolic'], ['Propranolol', 'Inderal'], ['Labetalol', 'Trandate'],
+  ['Amlodipine', 'Norvasc'], ['Nifedipine', 'Procardia', 'Adalat'], ['Diltiazem', 'Cardizem'],
+  ['Verapamil', 'Calan', 'Verelan'], ['Felodipine', 'Plendil'],
+  ['Hydrochlorothiazide', 'HCTZ', 'Microzide'], ['Chlorthalidone', 'Hygroton'],
+  ['Furosemide', 'Lasix'], ['Spironolactone', 'Aldactone'], ['Triamterene', 'Dyrenium'],
+  ['Indapamide', 'Lozol'], ['Bumetanide', 'Bumex'], ['Torsemide', 'Demadex'],
+  ['Hydralazine', 'Apresoline'], ['Clonidine', 'Catapres'], ['Doxazosin', 'Cardura'],
+  ['Terazosin', 'Hytrin'], ['Minoxidil'],
+  // Anticoagulants / antiplatelets
+  ['Aspirin'], ['Clopidogrel', 'Plavix'], ['Ticagrelor', 'Brilinta'],
+  ['Warfarin', 'Coumadin'], ['Apixaban', 'Eliquis'], ['Rivaroxaban', 'Xarelto'],
+  ['Dabigatran', 'Pradaxa'], ['Edoxaban', 'Savaysa'], ['Enoxaparin', 'Lovenox'],
+  // Heart / nitrates / antiarrhythmic
+  ['Digoxin', 'Lanoxin'], ['Isosorbide dinitrate', 'Isordil'],
+  ['Isosorbide mononitrate', 'Imdur', 'Monoket'], ['Nitroglycerin', 'Nitrostat', 'Nitro-Bid'],
+  ['Amiodarone', 'Cordarone', 'Pacerone'], ['Sotalol', 'Betapace'], ['Flecainide', 'Tambocor'],
+  ['Ivabradine', 'Corlanor'], ['Ranolazine', 'Ranexa'],
+  // Diabetes — oral
+  ['Metformin', 'Glucophage', 'Fortamet'], ['Glipizide', 'Glucotrol'],
+  ['Glyburide', 'Diabeta', 'Micronase'], ['Glimepiride', 'Amaryl'],
+  ['Pioglitazone', 'Actos'], ['Repaglinide', 'Prandin'], ['Nateglinide', 'Starlix'],
+  ['Sitagliptin', 'Januvia'], ['Linagliptin', 'Tradjenta'], ['Saxagliptin', 'Onglyza'],
+  ['Alogliptin', 'Nesina'], ['Empagliflozin', 'Jardiance'], ['Canagliflozin', 'Invokana'],
+  ['Dapagliflozin', 'Farxiga'], ['Ertugliflozin', 'Steglatro'], ['Bexagliflozin', 'Brenzavvy'],
+  // Diabetes — injectables
+  ['Semaglutide', 'Ozempic', 'Wegovy', 'Rybelsus'], ['Liraglutide', 'Victoza', 'Saxenda'],
+  ['Dulaglutide', 'Trulicity'], ['Exenatide', 'Byetta', 'Bydureon'],
+  ['Tirzepatide', 'Mounjaro', 'Zepbound'], ['Lixisenatide', 'Adlyxin'],
+  ['Insulin glargine', 'Lantus', 'Basaglar', 'Toujeo', 'Semglee'],
+  ['Insulin detemir', 'Levemir'], ['Insulin degludec', 'Tresiba'],
+  ['Insulin aspart', 'Novolog', 'Fiasp'], ['Insulin lispro', 'Humalog', 'Admelog'],
+  ['Insulin glulisine', 'Apidra'], ['NPH insulin', 'Humulin N', 'Novolin N'],
+  ['Regular insulin', 'Humulin R', 'Novolin R'],
+  // Thyroid
+  ['Levothyroxine', 'Synthroid', 'Levoxyl', 'Tirosint', 'Unithroid'],
+  ['Liothyronine', 'Cytomel'], ['Armour Thyroid', 'NP Thyroid'],
+  ['Methimazole', 'Tapazole'], ['Propylthiouracil', 'PTU'],
+  // GI — PPIs and H2 blockers
+  ['Omeprazole', 'Prilosec'], ['Esomeprazole', 'Nexium'], ['Pantoprazole', 'Protonix'],
+  ['Lansoprazole', 'Prevacid'], ['Rabeprazole', 'Aciphex'], ['Dexlansoprazole', 'Dexilant'],
+  ['Famotidine', 'Pepcid'], ['Cimetidine', 'Tagamet'], ['Nizatidine', 'Axid'],
+  ['Sucralfate', 'Carafate'], ['Bismuth subsalicylate', 'Pepto-Bismol'],
+  // GI — antiemetic / motility / IBS
+  ['Ondansetron', 'Zofran'], ['Promethazine', 'Phenergan'], ['Metoclopramide', 'Reglan'],
+  ['Prochlorperazine', 'Compazine'], ['Dicyclomine', 'Bentyl'], ['Hyoscyamine', 'Levsin'],
+  ['Linaclotide', 'Linzess'], ['Lubiprostone', 'Amitiza'], ['Eluxadoline', 'Viberzi'],
+  ['Rifaximin', 'Xifaxan'], ['Mesalamine', 'Asacol', 'Lialda', 'Pentasa'],
+  ['Budesonide', 'Entocort', 'Uceris'],
+  // GI — laxatives / antidiarrheals
+  ['Polyethylene glycol', 'Miralax'], ['Bisacodyl', 'Dulcolax'], ['Senna', 'Senokot'],
+  ['Docusate', 'Colace'], ['Lactulose', 'Kristalose'], ['Loperamide', 'Imodium'],
+  // Respiratory — inhalers / asthma / COPD
+  ['Albuterol', 'ProAir', 'Ventolin', 'Proventil'], ['Levalbuterol', 'Xopenex'],
+  ['Ipratropium', 'Atrovent'], ['Tiotropium', 'Spiriva'], ['Umeclidinium', 'Incruse'],
+  ['Aclidinium', 'Tudorza'], ['Fluticasone propionate', 'Flovent'],
+  ['Fluticasone furoate', 'Arnuity'], ['Mometasone', 'Asmanex'], ['Beclomethasone', 'Qvar'],
+  ['Ciclesonide', 'Alvesco'], ['Salmeterol', 'Serevent'], ['Formoterol', 'Foradil'],
+  ['Fluticasone-salmeterol', 'Advair', 'AirDuo'],
+  ['Budesonide-formoterol', 'Symbicort'], ['Fluticasone-vilanterol', 'Breo Ellipta'],
+  ['Mometasone-formoterol', 'Dulera'], ['Umeclidinium-vilanterol', 'Anoro'],
+  ['Tiotropium-olodaterol', 'Stiolto'],
+  ['Fluticasone-umeclidinium-vilanterol', 'Trelegy'],
+  ['Budesonide-glycopyrrolate-formoterol', 'Breztri'],
+  ['Mepolizumab', 'Nucala'], ['Benralizumab', 'Fasenra'], ['Omalizumab', 'Xolair'],
+  ['Dupilumab', 'Dupixent'], ['Tezepelumab', 'Tezspire'],
+  ['Montelukast', 'Singulair'], ['Zafirlukast', 'Accolate'], ['Theophylline', 'Theo-24'],
+  ['Roflumilast', 'Daliresp'],
+  // Allergy / antihistamines
+  ['Loratadine', 'Claritin'], ['Cetirizine', 'Zyrtec'], ['Fexofenadine', 'Allegra'],
+  ['Levocetirizine', 'Xyzal'], ['Desloratadine', 'Clarinex'],
+  ['Diphenhydramine', 'Benadryl'], ['Hydroxyzine', 'Atarax', 'Vistaril'],
+  ['Chlorpheniramine', 'Chlor-Trimeton'],
+  ['Fluticasone nasal', 'Flonase'], ['Mometasone nasal', 'Nasonex'],
+  ['Triamcinolone nasal', 'Nasacort'], ['Azelastine nasal', 'Astelin', 'Astepro'],
+  ['Olopatadine nasal', 'Patanase'], ['Ipratropium nasal', 'Atrovent nasal'],
+  // Cough / cold
+  ['Pseudoephedrine', 'Sudafed'], ['Phenylephrine'],
+  ['Guaifenesin', 'Mucinex'], ['Dextromethorphan'], ['Benzonatate', 'Tessalon'],
+  // Mental health — SSRIs / SNRIs / atypical
+  ['Sertraline', 'Zoloft'], ['Escitalopram', 'Lexapro'], ['Fluoxetine', 'Prozac'],
+  ['Citalopram', 'Celexa'], ['Paroxetine', 'Paxil'], ['Fluvoxamine', 'Luvox'],
+  ['Venlafaxine', 'Effexor'], ['Desvenlafaxine', 'Pristiq'], ['Duloxetine', 'Cymbalta'],
+  ['Levomilnacipran', 'Fetzima'], ['Bupropion', 'Wellbutrin', 'Zyban'],
+  ['Mirtazapine', 'Remeron'], ['Trazodone', 'Desyrel'],
+  ['Vilazodone', 'Viibryd'], ['Vortioxetine', 'Trintellix'], ['Nefazodone'],
+  ['Amitriptyline', 'Elavil'], ['Nortriptyline', 'Pamelor'], ['Doxepin', 'Sinequan'],
+  ['Imipramine', 'Tofranil'], ['Desipramine', 'Norpramin'],
+  // Mental health — antipsychotics / mood stabilizers
+  ['Aripiprazole', 'Abilify'], ['Risperidone', 'Risperdal'], ['Quetiapine', 'Seroquel'],
+  ['Olanzapine', 'Zyprexa'], ['Lurasidone', 'Latuda'], ['Cariprazine', 'Vraylar'],
+  ['Brexpiprazole', 'Rexulti'], ['Ziprasidone', 'Geodon'], ['Paliperidone', 'Invega'],
+  ['Haloperidol', 'Haldol'], ['Clozapine', 'Clozaril'], ['Asenapine', 'Saphris'],
+  ['Lithium', 'Lithobid'], ['Lamotrigine', 'Lamictal'], ['Valproate', 'Depakote'],
+  ['Carbamazepine', 'Tegretol'], ['Oxcarbazepine', 'Trileptal'],
+  // Anxiolytics / sleep / ADHD
+  ['Alprazolam', 'Xanax'], ['Lorazepam', 'Ativan'], ['Clonazepam', 'Klonopin'],
+  ['Diazepam', 'Valium'], ['Temazepam', 'Restoril'], ['Oxazepam', 'Serax'],
+  ['Zolpidem', 'Ambien'], ['Eszopiclone', 'Lunesta'], ['Zaleplon', 'Sonata'],
+  ['Ramelteon', 'Rozerem'], ['Suvorexant', 'Belsomra'], ['Lemborexant', 'Dayvigo'],
+  ['Buspirone', 'BuSpar'], ['Methylphenidate', 'Ritalin', 'Concerta'],
+  ['Dexmethylphenidate', 'Focalin'], ['Amphetamine-dextroamphetamine', 'Adderall'],
+  ['Lisdexamfetamine', 'Vyvanse'], ['Atomoxetine', 'Strattera'],
+  ['Guanfacine', 'Intuniv', 'Tenex'], ['Modafinil', 'Provigil'], ['Armodafinil', 'Nuvigil'],
+  // Pain — non-opioid / NSAIDs
+  ['Acetaminophen', 'Tylenol'], ['Ibuprofen', 'Advil', 'Motrin'],
+  ['Naproxen', 'Aleve', 'Naprosyn'], ['Celecoxib', 'Celebrex'], ['Meloxicam', 'Mobic'],
+  ['Diclofenac', 'Voltaren', 'Cataflam'], ['Indomethacin', 'Indocin'], ['Etodolac', 'Lodine'],
+  ['Nabumetone', 'Relafen'], ['Piroxicam', 'Feldene'], ['Ketorolac', 'Toradol'],
+  ['Sulindac', 'Clinoril'], ['Salsalate', 'Disalcid'],
+  // Pain — opioids / opioid-related
+  ['Tramadol', 'Ultram'], ['Codeine'],
+  ['Hydrocodone-acetaminophen', 'Vicodin', 'Norco', 'Lortab'],
+  ['Oxycodone', 'OxyContin', 'Roxicodone'],
+  ['Oxycodone-acetaminophen', 'Percocet', 'Endocet'], ['Morphine', 'MS Contin', 'Kadian'],
+  ['Fentanyl', 'Duragesic'], ['Hydromorphone', 'Dilaudid'], ['Methadone', 'Dolophine'],
+  ['Tapentadol', 'Nucynta'], ['Buprenorphine', 'Suboxone', 'Belbuca', 'Sublocade'],
+  ['Naloxone', 'Narcan'], ['Naltrexone', 'Vivitrol', 'ReVia'],
+  // Muscle relaxants / neuropathic / antiseizure
+  ['Cyclobenzaprine', 'Flexeril'], ['Methocarbamol', 'Robaxin'], ['Tizanidine', 'Zanaflex'],
+  ['Baclofen', 'Lioresal', 'Ozobax'], ['Carisoprodol', 'Soma'],
+  ['Metaxalone', 'Skelaxin'], ['Orphenadrine', 'Norflex'],
+  ['Gabapentin', 'Neurontin'], ['Pregabalin', 'Lyrica'], ['Topiramate', 'Topamax'],
+  ['Levetiracetam', 'Keppra'], ['Phenytoin', 'Dilantin'], ['Zonisamide', 'Zonegran'],
+  // Gout / arthritis / autoimmune
+  ['Allopurinol', 'Zyloprim'], ['Febuxostat', 'Uloric'], ['Colchicine', 'Colcrys', 'Mitigare'],
+  ['Probenecid'], ['Hydroxychloroquine', 'Plaquenil'],
+  ['Methotrexate', 'Otrexup', 'Trexall'], ['Sulfasalazine', 'Azulfidine'],
+  ['Leflunomide', 'Arava'], ['Azathioprine', 'Imuran'],
+  ['Etanercept', 'Enbrel'], ['Adalimumab', 'Humira'], ['Infliximab', 'Remicade'],
+  ['Tocilizumab', 'Actemra'], ['Tofacitinib', 'Xeljanz'], ['Upadacitinib', 'Rinvoq'],
+  ['Ustekinumab', 'Stelara'], ['Secukinumab', 'Cosentyx'],
+  // Antibiotics
+  ['Amoxicillin'], ['Amoxicillin-clavulanate', 'Augmentin'],
+  ['Penicillin V', 'Penicillin'], ['Cephalexin', 'Keflex'], ['Cefdinir', 'Omnicef'],
+  ['Cefuroxime', 'Ceftin'], ['Cefpodoxime', 'Vantin'], ['Ceftriaxone', 'Rocephin'],
+  ['Azithromycin', 'Zithromax', 'Z-Pak'], ['Clarithromycin', 'Biaxin'],
+  ['Erythromycin', 'Ery-Tab'], ['Doxycycline', 'Vibramycin'], ['Minocycline', 'Minocin'],
+  ['Tetracycline'], ['Ciprofloxacin', 'Cipro'], ['Levofloxacin', 'Levaquin'],
+  ['Moxifloxacin', 'Avelox'], ['Trimethoprim-sulfamethoxazole', 'Bactrim', 'Septra'],
+  ['Nitrofurantoin', 'Macrobid', 'Macrodantin'], ['Metronidazole', 'Flagyl'],
+  ['Clindamycin', 'Cleocin'], ['Fosfomycin', 'Monurol'], ['Linezolid', 'Zyvox'],
+  ['Vancomycin'], ['Dicloxacillin'],
+  // Antifungal / antiviral
+  ['Fluconazole', 'Diflucan'], ['Terbinafine', 'Lamisil'], ['Itraconazole', 'Sporanox'],
+  ['Ketoconazole', 'Nizoral'], ['Nystatin'], ['Voriconazole', 'Vfend'],
+  ['Acyclovir', 'Zovirax'], ['Valacyclovir', 'Valtrex'], ['Famciclovir', 'Famvir'],
+  ['Oseltamivir', 'Tamiflu'], ['Baloxavir', 'Xofluza'], ['Zanamivir', 'Relenza'],
+  // HIV / Hepatitis (commonly seen)
+  ['Bictegravir-emtricitabine-tenofovir', 'Biktarvy'],
+  ['Dolutegravir-abacavir-lamivudine', 'Triumeq'],
+  ['Tenofovir disoproxil', 'Viread'], ['Tenofovir alafenamide', 'Vemlidy'],
+  ['Sofosbuvir-velpatasvir', 'Epclusa'], ['Glecaprevir-pibrentasvir', 'Mavyret'],
+  // Hormones / women's health
+  ['Estradiol', 'Estrace', 'Climara', 'Vivelle-Dot'], ['Conjugated estrogens', 'Premarin'],
+  ['Progesterone', 'Prometrium'], ['Medroxyprogesterone', 'Provera', 'Depo-Provera'],
+  ['Norethindrone'], ['Ethinyl estradiol-norethindrone'],
+  ['Ethinyl estradiol-levonorgestrel'], ['Drospirenone-ethinyl estradiol', 'Yaz', 'Yasmin'],
+  ['Levonorgestrel IUD', 'Mirena', 'Skyla', 'Kyleena'],
+  ['Etonogestrel implant', 'Nexplanon'], ['Norethindrone acetate-ethinyl estradiol', 'Loestrin'],
+  ['Tamoxifen', 'Nolvadex'], ['Anastrozole', 'Arimidex'], ['Letrozole', 'Femara'],
+  ['Raloxifene', 'Evista'], ['Bazedoxifene'],
+  ['Clomiphene', 'Clomid'], ['Letrozole (fertility)'],
+  // Men's health
+  ['Testosterone gel', 'AndroGel', 'Testim'], ['Testosterone cypionate', 'Depo-Testosterone'],
+  ['Testosterone undecanoate', 'Aveed'], ['Sildenafil', 'Viagra'], ['Tadalafil', 'Cialis'],
+  ['Vardenafil', 'Levitra'], ['Avanafil', 'Stendra'],
+  ['Finasteride', 'Propecia', 'Proscar'], ['Dutasteride', 'Avodart'],
+  ['Tamsulosin', 'Flomax'], ['Alfuzosin', 'Uroxatral'], ['Silodosin', 'Rapaflo'],
+  ['Doxazosin BPH', 'Cardura'],
+  // Urinary / overactive bladder
+  ['Oxybutynin', 'Ditropan', 'Oxytrol'], ['Tolterodine', 'Detrol'],
+  ['Solifenacin', 'Vesicare'], ['Darifenacin', 'Enablex'], ['Fesoterodine', 'Toviaz'],
+  ['Trospium', 'Sanctura'], ['Mirabegron', 'Myrbetriq'], ['Vibegron', 'Gemtesa'],
+  // Migraine
+  ['Sumatriptan', 'Imitrex'], ['Rizatriptan', 'Maxalt'], ['Eletriptan', 'Relpax'],
+  ['Zolmitriptan', 'Zomig'], ['Naratriptan', 'Amerge'], ['Almotriptan', 'Axert'],
+  ['Frovatriptan', 'Frova'], ['Ubrogepant', 'Ubrelvy'], ['Rimegepant', 'Nurtec'],
+  ['Atogepant', 'Qulipta'], ['Erenumab', 'Aimovig'], ['Fremanezumab', 'Ajovy'],
+  ['Galcanezumab', 'Emgality'], ['Eptinezumab', 'Vyepti'], ['Lasmiditan', 'Reyvow'],
+  // Dermatology
+  ['Triamcinolone cream', 'Kenalog'], ['Hydrocortisone cream', 'Cortizone'],
+  ['Clobetasol', 'Temovate'], ['Fluocinonide', 'Lidex'], ['Betamethasone', 'Diprolene'],
+  ['Mupirocin', 'Bactroban'], ['Tretinoin', 'Retin-A'], ['Adapalene', 'Differin'],
+  ['Tazarotene', 'Tazorac'], ['Clindamycin gel', 'Clindagel'],
+  ['Benzoyl peroxide'], ['Isotretinoin', 'Accutane', 'Absorica'],
+  ['Permethrin', 'Elimite', 'Nix'], ['Tacrolimus topical', 'Protopic'],
+  ['Pimecrolimus', 'Elidel'], ['Calcipotriene', 'Dovonex'],
+  ['Crisaborole', 'Eucrisa'], ['Ruxolitinib cream', 'Opzelura'],
+  // Eye
+  ['Latanoprost', 'Xalatan'], ['Travoprost', 'Travatan'], ['Bimatoprost', 'Lumigan'],
+  ['Timolol drops', 'Timoptic'], ['Brimonidine', 'Alphagan'], ['Dorzolamide', 'Trusopt'],
+  ['Dorzolamide-timolol', 'Cosopt'], ['Brimonidine-timolol', 'Combigan'],
+  ['Cyclosporine drops', 'Restasis'], ['Lifitegrast', 'Xiidra'],
+  // Vitamins / supplements / electrolytes
+  ['Vitamin D', 'Cholecalciferol', 'Ergocalciferol'], ['Vitamin B12', 'Cyanocobalamin'],
+  ['Folic acid'], ['Iron sulfate', 'Feosol'], ['Ferrous gluconate'],
+  ['Calcium carbonate', 'Tums'], ['Calcium citrate', 'Citracal'],
+  ['Magnesium oxide'], ['Magnesium glycinate'],
+  ['Potassium chloride', 'K-Dur', 'Klor-Con'], ['Multivitamin'],
+  ['Coenzyme Q10', 'CoQ10'], ['Fish oil', 'Omega-3'],
+  // Corticosteroids (oral / systemic)
+  ['Prednisone'], ['Prednisolone'], ['Methylprednisolone', 'Medrol'],
+  ['Dexamethasone', 'Decadron'], ['Hydrocortisone'],
+  // Other commonly seen
+  ['Metoprolol-hydrochlorothiazide'], ['Lisinopril-hydrochlorothiazide', 'Zestoretic'],
+  ['Losartan-hydrochlorothiazide', 'Hyzaar'], ['Valsartan-hydrochlorothiazide', 'Diovan HCT'],
+  ['Amlodipine-benazepril', 'Lotrel'], ['Amlodipine-valsartan', 'Exforge'],
+  ['Triamterene-hydrochlorothiazide', 'Dyazide', 'Maxzide'],
+  ['Pyridostigmine', 'Mestinon'], ['Donepezil', 'Aricept'],
+  ['Memantine', 'Namenda'], ['Rivastigmine', 'Exelon'], ['Galantamine', 'Razadyne'],
+  ['Carbidopa-levodopa', 'Sinemet'], ['Ropinirole', 'Requip'], ['Pramipexole', 'Mirapex'],
+  ['Selegiline', 'Eldepryl'], ['Rasagiline', 'Azilect'],
+  ['Sumatriptan-naproxen', 'Treximet'], ['Acetaminophen-codeine', 'Tylenol with Codeine'],
+  ['Pseudoephedrine-loratadine', 'Claritin-D'], ['Pseudoephedrine-cetirizine', 'Zyrtec-D'],
+  ['Cannabidiol', 'Epidiolex'], ['Dronabinol', 'Marinol'],
+  ['Sildenafil PAH', 'Revatio'], ['Bosentan', 'Tracleer'],
+  ['Spironolactone (acne)'], ['Minoxidil topical', 'Rogaine'],
+  ['Acamprosate', 'Campral'], ['Disulfiram', 'Antabuse'],
+  ['Varenicline', 'Chantix'], ['Nicotine patch', 'NicoDerm CQ'],
+  ['Phentermine', 'Adipex-P'], ['Phentermine-topiramate', 'Qsymia'],
+  ['Orlistat', 'Xenical', 'Alli'], ['Bupropion-naltrexone', 'Contrave'],
+  ['Pancrelipase', 'Creon', 'Zenpep'], ['Ursodiol', 'Actigall'],
+  ['Pyridoxine', 'Vitamin B6'], ['Thiamine', 'Vitamin B1'],
+  ['Allopurinol-lesinurad', 'Duzallo'], ['Pegloticase', 'Krystexxa']
+];
+
+const FREQUENCIES = [
+  'Once daily',
+  'Twice daily',
+  'Three times daily',
+  'Four times daily',
+  'Every other day',
+  'Weekly',
+  'Twice weekly',
+  'Monthly',
+  'As needed (PRN)',
+  'Before meals',
+  'After meals',
+  'At bedtime',
+  'Morning and bedtime',
+  'Other'
+];
+
+const PACKAGES = {
+  'A': {
+    name: 'Package A — Solo Entrepreneur',
+    tag: 'DPC + Health Share',
+    description: 'Direct Primary Care membership paired with a health sharing ministry for catastrophic events. Lowest monthly cost, requires lifestyle alignment and financial cushion.',
+    monthly: '$300–$700/mo (single) | $700–$1,400/mo (family)',
+    fits: ['Healthy individual or couple', 'Above the 400% FPL subsidy cliff', 'Faith-aligned and lifestyle-compatible', 'Substantial liquid savings'],
+    components: ['DPC membership', 'Health sharing ministry (CHM, Sedera, Zion HealthShare, Samaritan)', 'Standalone dental & vision', 'Hospital indemnity for catastrophic gap', 'Cost Plus Drugs / GoodRx for prescriptions']
+  },
+  'B': {
+    name: 'Package B — DPC + Bronze HSA',
+    tag: 'DPC + ACA Insurance',
+    description: 'Direct Primary Care for unlimited primary visits, paired with a real Bronze HSA-qualified ACA plan for hospitalization and specialists. Best balance of cost and protection.',
+    monthly: '$500–$800/mo (single) | $1,400–$2,000/mo (family)',
+    fits: ['Self-employed wanting real insurance plus better primary care', 'HSA tax-strategy users', 'Want pre-existing condition protection', 'Moderate utilization'],
+    components: ['DPC membership', 'Ambetter or UHC Bronze HSA-qualified plan', 'HSA contributions for tax deduction', 'Standalone dental & vision', 'Hospital indemnity + accident plan', 'Critical illness rider (optional)']
+  },
+  'B-Family': {
+    name: 'Package B — Business Family',
+    tag: 'DPC + Family ACA + Cash Benefits',
+    description: 'Family-tailored version of Package B with extra cash-benefit layers for kid emergencies and breadwinner protection.',
+    monthly: '$1,150–$1,700/mo total',
+    fits: ['Married with dependents', 'Spouse may qualify for family glitch fix', 'Want robust protection for whole household', 'Breadwinner depends on personal income'],
+    components: ['Family DPC membership', 'Bronze HSA ACA for full family OR family-glitch split strategy', 'Family dental, vision', 'Hospital indemnity + accident (family rated)', 'Critical illness on breadwinner', 'Disability income on breadwinner', 'Cost Plus Drugs']
+  },
+  'C': {
+    name: 'Package C — Traditional ACA',
+    tag: 'Subsidized Marketplace Plan',
+    description: 'Standard ACA marketplace coverage with premium tax credit. Best when household income is under 400% FPL.',
+    monthly: 'Varies by subsidy; often $100–$500/mo after PTC',
+    fits: ['Household income under 400% FPL', 'Pre-existing conditions', 'Wants simplicity, one carrier', 'Less interested in DPC model'],
+    components: ['Silver or Bronze ACA marketplace plan with subsidy', 'Cost-sharing reductions if under 250% FPL', 'Standalone dental & vision (often cheaper than ACA add-on)', 'Hospital indemnity as gap filler (optional)']
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  view: 'dashboard',
+  clients: [],
+  currentClientId: null,
+  intakeSection: 'client',
+  dirty: false,
+  branding: { agencyName: '', agentName: '', agentPhone: '', agentEmail: '' }
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+const STORAGE_KEY = 'coverage_strategy_data_v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      state.clients = data.clients || [];
+      state.branding = Object.assign({ agencyName: '', agentName: '', agentPhone: '', agentEmail: '' }, data.branding || {});
+      // Migrate existing clients to include any new fields
+      state.clients.forEach(c => {
+        if (!Array.isArray(c.medicationsList)) c.medicationsList = [];
+        if (typeof c.signatureClient !== 'string') c.signatureClient = '';
+        if (typeof c.signatureSpouse !== 'string') c.signatureSpouse = '';
+        if (typeof c.signatureProducer !== 'string') c.signatureProducer = '';
+        if (typeof c.signedAt !== 'string') c.signedAt = '';
+        if (!Array.isArray(c.costStack)) c.costStack = [];
+        if (typeof c.acaComparisonMonthly !== 'number') c.acaComparisonMonthly = 0;
+      });
+    }
+  } catch(e) { console.error('Load failed:', e); }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      clients: state.clients,
+      branding: state.branding
+    }));
+  } catch(e) { console.error('Save failed:', e); }
+}
+
+function exportData() {
+  const data = JSON.stringify({ clients: state.clients, branding: state.branding, exportedAt: new Date().toISOString() }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'coverage_strategy_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.clients && Array.isArray(data.clients)) {
+          if (confirm('Import ' + data.clients.length + ' client records? This will MERGE with your existing data (duplicate IDs will be overwritten).')) {
+            const existingIds = new Set(state.clients.map(c => c.id));
+            data.clients.forEach(c => {
+              const idx = state.clients.findIndex(x => x.id === c.id);
+              if (idx >= 0) state.clients[idx] = c;
+              else state.clients.push(c);
+            });
+            if (data.branding) state.branding = Object.assign(state.branding, data.branding);
+            saveData();
+            render();
+            toast('Imported ' + data.clients.length + ' records');
+          }
+        } else {
+          alert('Invalid backup file');
+        }
+      } catch(err) {
+        alert('Could not parse file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// ============================================================
+// CLIENT OPS
+// ============================================================
+function newClient() {
+  const id = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  const now = new Date().toISOString();
+  const client = {
+    id, createdAt: now, updatedAt: now, status: 'draft',
+    // Section 1
+    clientName: '', clientDob: '', clientSex: '',
+    clientPhone: '', clientEmail: '',
+    clientAddress: '', clientCity: '', clientZip: '',
+    clientTobacco: false, clientPregnant: false,
+    // Section 2
+    maritalStatus: '', spouseName: '', spouseDob: '',
+    spouseTobacco: false, spouseEmployment: '',
+    dependents: [],
+    // Section 3
+    businessName: '', businessStart: '', businessStructure: '', businessIndustry: '',
+    grossIncomeRange: '', netIncome: '', otherIncome: '',
+    householdAgi: '',
+    // Section 4
+    currentCoverageType: '', currentCarrier: '', currentPlanName: '',
+    currentPremium: '', currentDeductible: '',
+    coverageEndDate: '', reasonLeaving: '',
+    sepTriggers: [],
+    // Section 5
+    chronicConditions: '', medications: '',
+    medicationsList: [],
+    upcomingEvents: [], utilization: '',
+    preferredProviders: '',
+    // Section 6
+    faithAlignment: '', tobacco12mo: '', alcoholUse: '',
+    lifestyleFactors: [], acceptNonInsurance: '',
+    // Section 7
+    priorities: [], dpcInterest: '', cashBenefitInterest: '',
+    dentalNeeds: '', visionNeeds: '',
+    // Section 8
+    liquidSavings: '', retirementBalance: '', hdhpComfort: '',
+    hasHsa: '', hasDisability: '',
+    // Section 9
+    strategyNotes: '', dpcReferral: '',
+    overrideRecommendation: '',
+    // Cost stack calculator
+    costStack: [], acaComparisonMonthly: 0,
+    // Digital signatures
+    signatureClient: '', signatureSpouse: '', signatureProducer: '',
+    signedAt: ''
+  };
+  state.clients.push(client);
+  state.currentClientId = id;
+  state.view = 'intake';
+  state.intakeSection = 'client';
+  saveData();
+  render();
+}
+
+function openClient(id) {
+  state.currentClientId = id;
+  state.view = 'intake';
+  state.intakeSection = 'client';
+  render();
+}
+
+function deleteClient(id) {
+  if (!confirm('Delete this client record permanently? This cannot be undone.')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  saveData();
+  render();
+  toast('Client deleted');
+}
+
+function getCurrentClient() {
+  return state.clients.find(c => c.id === state.currentClientId);
+}
+
+function updateCurrentClient(field, value) {
+  const c = getCurrentClient();
+  if (!c) return;
+  c[field] = value;
+  c.updatedAt = new Date().toISOString();
+  state.dirty = true;
+  saveData();
+  updateSaveIndicator();
+}
+
+function markComplete() {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.status = 'complete';
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  toast('Marked complete');
+  state.view = 'recommendation';
+  render();
+}
+
+function reopenIntake() {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.status = 'draft';
+  saveData();
+  state.view = 'intake';
+  render();
+}
+
+// ============================================================
+// RECOMMENDATION ENGINE
+// ============================================================
+function calculateRecommendation(c) {
+  if (!c) return null;
+
+  const householdSize = 1
+    + (c.maritalStatus === 'married' || c.maritalStatus === 'domestic' ? 1 : 0)
+    + (c.dependents || []).length;
+
+  const fplBase = FPL_2026[Math.min(householdSize, 8)] || 32150;
+  const agi = parseFloat(c.householdAgi) || 0;
+  const fplPct = agi > 0 ? Math.round((agi / fplBase) * 100) : null;
+
+  const subsidyEligible = fplPct !== null && fplPct > 0 && fplPct < 400;
+  const subsidyCliff = fplPct !== null && fplPct >= 400;
+  const lowIncome = fplPct !== null && fplPct < 250;
+
+  const hasChronicConditions = (c.chronicConditions || '').trim().length > 5;
+  const highUtilizer = c.utilization === 'frequent' || c.utilization === 'heavy';
+  const planningPregnancy = (c.upcomingEvents || []).includes('pregnancy');
+
+  const healthShareCandidate =
+    (c.faithAlignment === 'christian' || c.faithAlignment === 'none') &&
+    c.tobacco12mo === 'none' &&
+    c.acceptNonInsurance === 'yes' &&
+    !hasChronicConditions;
+
+  const hasFamily = (c.maritalStatus === 'married' || c.maritalStatus === 'domestic') &&
+    (c.dependents || []).length > 0;
+
+  const goodFinancialCushion = c.liquidSavings === '15-50' || c.liquidSavings === '50+';
+
+  const reasoning = [];
+  let pkg = '';
+
+  // Decision tree
+  if (hasChronicConditions || highUtilizer) {
+    pkg = hasFamily ? 'B-Family' : 'B';
+    reasoning.push('Chronic conditions or frequent utilization make guaranteed-issue ACA coverage essential — health sharing ministries typically exclude pre-existing conditions for 1–3 years.');
+  } else if (planningPregnancy) {
+    pkg = hasFamily ? 'B-Family' : 'B';
+    reasoning.push('Planned pregnancy strongly favors ACA coverage — maternity is guaranteed; health share maternity benefits often require pre-conception enrollment with specific waiting periods.');
+  } else if (lowIncome) {
+    pkg = 'C';
+    reasoning.push(`Household at approximately ${fplPct}% FPL qualifies for substantial ACA premium tax credit and possibly cost-sharing reductions.`);
+  } else if (subsidyEligible && c.dpcInterest !== 'very' && !healthShareCandidate) {
+    pkg = 'C';
+    reasoning.push(`Household at approximately ${fplPct}% FPL qualifies for ACA premium tax credit. Traditional marketplace plan is typically lowest net cost.`);
+  } else if (subsidyEligible && c.dpcInterest === 'very') {
+    pkg = hasFamily ? 'B-Family' : 'B';
+    reasoning.push(`Household at ${fplPct}% FPL qualifies for ACA subsidy. Strong DPC interest favors Package B (DPC + Bronze ACA) for better primary-care experience.`);
+  } else if (subsidyCliff && healthShareCandidate && goodFinancialCushion) {
+    pkg = 'A';
+    reasoning.push(`Above the 400% FPL subsidy cliff (${fplPct}%) — unsubsidized ACA premium is full cost. Faith alignment, no tobacco, and financial cushion make health-share + DPC viable.`);
+  } else if (subsidyCliff && !healthShareCandidate) {
+    pkg = hasFamily ? 'B-Family' : 'B';
+    reasoning.push(`Above the 400% FPL subsidy cliff (${fplPct}%). Without health-share eligibility, unsubsidized Bronze HSA + DPC is the most cost-effective real-insurance option.`);
+  } else if (hasFamily) {
+    pkg = 'B-Family';
+    reasoning.push('Family composition favors the comprehensive Business Family package with DPC, Bronze HSA, and cash-benefit layers.');
+  } else {
+    pkg = 'B';
+    reasoning.push('DPC + Bronze HSA ACA provides the best balance of cost and protection for healthy self-employed individuals.');
+  }
+
+  // Additional considerations
+  if (subsidyCliff) {
+    reasoning.push(`Note: Household exceeds 400% FPL (${FPL_400[Math.min(householdSize, 6)] || 128600} threshold). Enhanced premium tax credits expired Dec 31 2025 — subsidy cliff is back in 2026.`);
+  }
+  if (hasFamily && c.currentCoverageType === 'employer') {
+    reasoning.push('Family-glitch opportunity: Even if employee-only coverage is "affordable" under the 9.96% threshold, spouse and dependents may qualify for marketplace subsidies independently if family coverage exceeds the threshold.');
+  }
+  if (c.hasHsa === 'no_interested' || (pkg === 'B' || pkg === 'B-Family')) {
+    reasoning.push('Recommend funding HSA: 2026 limits are $4,400 single / $8,750 family. Self-employed contributions are an above-the-line deduction.');
+  }
+  if (c.hasDisability === 'no') {
+    reasoning.push('Add disability income protection — self-employed clients lose all income if unable to work and have no employer benefits to fall back on.');
+  }
+  if (c.tobacco12mo === 'yes' && healthShareCandidate === false) {
+    reasoning.push('Tobacco use disqualifies most health sharing ministries; also adds 50% tobacco surcharge to ACA premiums under federal rules.');
+  }
+
+  // Use producer override if set
+  if (c.overrideRecommendation && PACKAGES[c.overrideRecommendation]) {
+    pkg = c.overrideRecommendation;
+    reasoning.unshift('(Producer override — see notes for rationale)');
+  }
+
+  return {
+    package: pkg,
+    fplPct: fplPct !== null ? fplPct + '%' : 'Not calculated',
+    householdSize,
+    subsidyEligible,
+    reasoning
+  };
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+
+function updateSaveIndicator() {
+  const el = document.getElementById('save-indicator');
+  if (el) {
+    el.textContent = 'Auto-saved ' + new Date().toLocaleTimeString();
+    el.classList.remove('dirty');
+  }
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleDateString(); } catch(e) { return ''; }
+}
+
+function goTo(view) {
+  state.view = view;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// EVENT HANDLERS
+// ============================================================
+function bindField(field) {
+  const inputs = document.querySelectorAll('[data-field="' + field + '"]');
+  inputs.forEach(input => {
+    if (input.type === 'checkbox') {
+      input.addEventListener('change', () => updateCurrentClient(field, input.checked));
+    } else if (input.type === 'radio') {
+      input.addEventListener('change', () => {
+        if (input.checked) updateCurrentClient(field, input.value);
+      });
+    } else {
+      input.addEventListener('input', () => updateCurrentClient(field, input.value));
+    }
+  });
+}
+
+function bindMultiCheck(field) {
+  const boxes = document.querySelectorAll('[data-multi="' + field + '"]');
+  boxes.forEach(box => {
+    box.addEventListener('change', () => {
+      const c = getCurrentClient();
+      if (!c) return;
+      const checked = Array.from(document.querySelectorAll('[data-multi="' + field + '"]:checked')).map(x => x.value);
+      c[field] = checked;
+      c.updatedAt = new Date().toISOString();
+      saveData();
+      updateSaveIndicator();
+    });
+  });
+}
+
+function bindDependents() {
+  document.querySelectorAll('[data-dep-field]').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const c = getCurrentClient();
+      if (!c) return;
+      const idx = parseInt(input.getAttribute('data-dep-idx'));
+      const field = input.getAttribute('data-dep-field');
+      if (!c.dependents[idx]) c.dependents[idx] = { name:'', dob:'', sex:'', notes:'' };
+      c.dependents[idx][field] = input.value;
+      c.updatedAt = new Date().toISOString();
+      saveData();
+      updateSaveIndicator();
+    });
+  });
+}
+
+function addDependent() {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.dependents = c.dependents || [];
+  c.dependents.push({ name:'', dob:'', sex:'', notes:'' });
+  saveData();
+  renderIntakeSection();
+}
+
+function removeDependent(idx) {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.dependents.splice(idx, 1);
+  saveData();
+  renderIntakeSection();
+}
+
+function bindBranding() {
+  document.querySelectorAll('.branding-input').forEach(el => {
+    const key = el.getAttribute('data-key');
+    if (state.branding[key]) el.textContent = state.branding[key];
+    el.addEventListener('blur', () => {
+      state.branding[key] = el.textContent.trim();
+      saveData();
+    });
+  });
+}
+
+// ============================================================
+// RENDER: DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const drafts = state.clients.filter(c => c.status === 'draft').length;
+  const complete = state.clients.filter(c => c.status === 'complete').length;
+  const total = state.clients.length;
+  const recommendations = state.clients
+    .filter(c => c.status === 'complete')
+    .map(c => calculateRecommendation(c))
+    .filter(r => r);
+  const familyCount = recommendations.filter(r => r.package === 'B-Family').length;
+
+  let html = `
+    <div class="hero">
+      <div class="hero-eyebrow">Tool overview</div>
+      <h1>Coverage strategy intake</h1>
+      <p>Use this tool to capture client information, generate package recommendations, and produce client-ready reports. All data saves to your browser locally — nothing transmits over the internet.</p>
+      <div class="hero-actions">
+        <button class="btn btn-gold" onclick="newClient()">+ New client intake</button>
+        <button class="btn btn-ghost" onclick="exportData()">↓ Export backup</button>
+        <button class="btn btn-ghost" onclick="importData()">↑ Import backup</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total clients</div>
+        <div class="stat-value">${total}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">In progress</div>
+        <div class="stat-value">${drafts}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value">${complete}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Family packages</div>
+        <div class="stat-value">${familyCount}</div>
+      </div>
+    </div>
+  `;
+
+  if (state.clients.length === 0) {
+    html += `
+      <div class="panel">
+        <div class="empty-state">
+          <h3>No client intakes yet</h3>
+          <p style="margin-bottom: 18px;">Start by creating a new intake. Each one auto-saves as you fill it in.</p>
+          <button class="btn btn-gold" onclick="newClient()">+ Create first intake</button>
+        </div>
+      </div>
+    `;
+  } else {
+    const sorted = [...state.clients].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    html += '<div class="section-head"><h2>Client records</h2></div><div class="client-list">';
+    sorted.forEach(c => {
+      const reco = c.status === 'complete' ? calculateRecommendation(c) : null;
+      const pkgBadge = reco ? `<span class="badge badge-${reco.package.replace('-Family','')}">${reco.package}</span>` : '';
+      html += `
+        <div class="client-card" onclick="openClient('${c.id}')">
+          <div>
+            <div class="client-card-name">${escapeHtml(c.clientName || '(Unnamed client)')}</div>
+            <div class="client-card-meta">
+              ${c.businessName ? escapeHtml(c.businessName) + ' • ' : ''}
+              Created ${formatDate(c.createdAt)} • Updated ${formatDate(c.updatedAt)}
+            </div>
+          </div>
+          <div>${pkgBadge}</div>
+          <div>
+            <span class="badge ${c.status === 'complete' ? 'badge-complete' : 'badge-draft'}">${c.status === 'complete' ? 'Complete' : 'Draft'}</span>
+          </div>
+          <div onclick="event.stopPropagation()">
+            <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+
+  return html;
+}
+
+// ============================================================
+// RENDER: INTAKE FORM
+// ============================================================
+function renderIntakeNav() {
+  const c = getCurrentClient();
+  if (!c) return '';
+  return `
+    <div class="section-nav no-print">
+      ${SECTIONS.map((s, i) => `
+        <button class="${state.intakeSection === s.id ? 'active' : ''}" onclick="setIntakeSection('${s.id}')">
+          <span class="num">${i + 1}</span>${s.label}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function setIntakeSection(id) {
+  state.intakeSection = id;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderIntakeSection() {
+  const c = getCurrentClient();
+  if (!c) return;
+  const target = document.getElementById('intake-section-content');
+  if (!target) { render(); return; }
+  target.innerHTML = renderSectionBody(c, state.intakeSection);
+  bindSectionFields(state.intakeSection);
+}
+
+function renderIntake() {
+  const c = getCurrentClient();
+  if (!c) { state.view = 'dashboard'; return renderDashboard(); }
+
+  return `
+    <div class="intake-header no-print">
+      <div>
+        <h1>${escapeHtml(c.clientName || '(Unnamed client)')}</h1>
+        <div style="font-size:13px; color: var(--ink-muted); margin-top: 2px;">
+          Created ${formatDate(c.createdAt)} • Last updated ${formatDate(c.updatedAt)} •
+          <span id="save-indicator" class="save-indicator">Auto-saving</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-ghost btn-sm" onclick="goTo('dashboard')">← Back to dashboard</button>
+        ${c.status === 'draft'
+          ? `<button class="btn btn-gold" onclick="markComplete()">Generate recommendation →</button>`
+          : `<button class="btn" onclick="goTo('recommendation')">View recommendation →</button>`
+        }
+      </div>
+    </div>
+
+    ${renderIntakeNav()}
+
+    <div class="panel" id="intake-section-content">
+      ${renderSectionBody(c, state.intakeSection)}
+    </div>
+
+    <div class="nav-buttons no-print">
+      ${prevButton()}
+      ${nextButton()}
+    </div>
+  `;
+}
+
+function prevButton() {
+  const idx = SECTIONS.findIndex(s => s.id === state.intakeSection);
+  if (idx <= 0) return '<div></div>';
+  return `<button class="btn btn-ghost" onclick="setIntakeSection('${SECTIONS[idx-1].id}')">← ${SECTIONS[idx-1].label}</button>`;
+}
+
+function nextButton() {
+  const idx = SECTIONS.findIndex(s => s.id === state.intakeSection);
+  if (idx >= SECTIONS.length - 1) {
+    const c = getCurrentClient();
+    if (c && c.status === 'draft') {
+      return `<button class="btn btn-gold" onclick="markComplete()">Generate recommendation →</button>`;
+    }
+    return '<div></div>';
+  }
+  return `<button class="btn" onclick="setIntakeSection('${SECTIONS[idx+1].id}')">${SECTIONS[idx+1].label} →</button>`;
+}
+
+// ============================================================
+// SECTION CONTENT
+// ============================================================
+function renderSectionBody(c, section) {
+  switch(section) {
+    case 'client': return sectionClient(c);
+    case 'household': return sectionHousehold(c);
+    case 'business': return sectionBusiness(c);
+    case 'current': return sectionCurrent(c);
+    case 'health': return sectionHealth(c);
+    case 'share': return sectionShare(c);
+    case 'prefs': return sectionPrefs(c);
+    case 'finance': return sectionFinance(c);
+    case 'notes': return sectionNotes(c);
+  }
+  return '';
+}
+
+function sectionClient(c) {
+  return `
+    <div class="section-head"><h2>Client information</h2></div>
+    <div class="field">
+      <label>Full legal name</label>
+      <input type="text" data-field="clientName" value="${escapeHtml(c.clientName)}" placeholder="Jane A. Smith" />
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Date of birth</label>
+        <input type="date" data-field="clientDob" value="${c.clientDob}" />
+      </div>
+      <div class="field">
+        <label>Sex</label>
+        <select data-field="clientSex">
+          <option value="">--</option>
+          <option value="M" ${c.clientSex==='M'?'selected':''}>Male</option>
+          <option value="F" ${c.clientSex==='F'?'selected':''}>Female</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" data-field="clientPhone" value="${escapeHtml(c.clientPhone)}" placeholder="(843) 555-1234" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" data-field="clientEmail" value="${escapeHtml(c.clientEmail)}" placeholder="jane@business.com" />
+    </div>
+    <div class="field">
+      <label>Mailing address</label>
+      <input type="text" data-field="clientAddress" value="${escapeHtml(c.clientAddress)}" />
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>City</label>
+        <input type="text" data-field="clientCity" value="${escapeHtml(c.clientCity)}" placeholder="Darlington" />
+      </div>
+      <div class="field">
+        <label>ZIP code</label>
+        <input type="text" data-field="clientZip" value="${escapeHtml(c.clientZip)}" placeholder="29532" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Tobacco use (any in last 12 months)</label>
+        <label class="checkrow"><input type="checkbox" data-field="clientTobacco" ${c.clientTobacco?'checked':''} /><span>Yes — tobacco user</span></label>
+      </div>
+      <div class="field">
+        <label>Pregnant or planning</label>
+        <label class="checkrow"><input type="checkbox" data-field="clientPregnant" ${c.clientPregnant?'checked':''} /><span>Yes — pregnant or planning</span></label>
+      </div>
+    </div>
+  `;
+}
+
+function sectionHousehold(c) {
+  const deps = c.dependents || [];
+  return `
+    <div class="section-head"><h2>Household &amp; dependents</h2></div>
+    <div class="field">
+      <label>Marital status</label>
+      <select data-field="maritalStatus">
+        <option value="">--</option>
+        <option value="single" ${c.maritalStatus==='single'?'selected':''}>Single</option>
+        <option value="married" ${c.maritalStatus==='married'?'selected':''}>Married</option>
+        <option value="domestic" ${c.maritalStatus==='domestic'?'selected':''}>Domestic partner</option>
+        <option value="divorced" ${c.maritalStatus==='divorced'?'selected':''}>Divorced</option>
+        <option value="widowed" ${c.maritalStatus==='widowed'?'selected':''}>Widowed</option>
+      </select>
+    </div>
+    <h3 style="margin: 18px 0 10px;">Spouse / partner information (if applicable)</h3>
+    <div class="field">
+      <label>Spouse full name</label>
+      <input type="text" data-field="spouseName" value="${escapeHtml(c.spouseName)}" />
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Spouse date of birth</label>
+        <input type="date" data-field="spouseDob" value="${c.spouseDob}" />
+      </div>
+      <div class="field">
+        <label>Spouse tobacco use</label>
+        <label class="checkrow"><input type="checkbox" data-field="spouseTobacco" ${c.spouseTobacco?'checked':''} /><span>Yes</span></label>
+      </div>
+      <div class="field">
+        <label>Spouse employment</label>
+        <input type="text" data-field="spouseEmployment" value="${escapeHtml(c.spouseEmployment)}" placeholder="Employer, has coverage?" />
+      </div>
+    </div>
+    <h3 style="margin: 18px 0 10px;">Dependents</h3>
+    <table class="dependents-table">
+      <thead>
+        <tr><th>Name</th><th>DOB</th><th>Sex</th><th>Health notes</th><th></th></tr>
+      </thead>
+      <tbody>
+        ${deps.map((d, i) => `
+          <tr>
+            <td><input type="text" data-dep-idx="${i}" data-dep-field="name" value="${escapeHtml(d.name||'')}" /></td>
+            <td><input type="date" data-dep-idx="${i}" data-dep-field="dob" value="${d.dob||''}" /></td>
+            <td>
+              <select data-dep-idx="${i}" data-dep-field="sex">
+                <option value="">--</option>
+                <option value="M" ${d.sex==='M'?'selected':''}>M</option>
+                <option value="F" ${d.sex==='F'?'selected':''}>F</option>
+              </select>
+            </td>
+            <td><input type="text" data-dep-idx="${i}" data-dep-field="notes" value="${escapeHtml(d.notes||'')}" placeholder="Chronic conditions, meds" /></td>
+            <td><button class="btn btn-danger btn-sm" onclick="removeDependent(${i})">×</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <button class="btn btn-ghost btn-sm" style="margin-top: 12px;" onclick="addDependent()">+ Add dependent</button>
+  `;
+}
+
+function sectionBusiness(c) {
+  return `
+    <div class="section-head"><h2>Business &amp; income</h2></div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Business name</label>
+        <input type="text" data-field="businessName" value="${escapeHtml(c.businessName)}" />
+      </div>
+      <div class="field">
+        <label>Business start date</label>
+        <input type="date" data-field="businessStart" value="${c.businessStart}" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Business structure</label>
+        <select data-field="businessStructure">
+          <option value="">--</option>
+          <option value="sole_prop" ${c.businessStructure==='sole_prop'?'selected':''}>Sole proprietor</option>
+          <option value="llc" ${c.businessStructure==='llc'?'selected':''}>LLC</option>
+          <option value="s_corp" ${c.businessStructure==='s_corp'?'selected':''}>S-corp</option>
+          <option value="c_corp" ${c.businessStructure==='c_corp'?'selected':''}>C-corp</option>
+          <option value="partnership" ${c.businessStructure==='partnership'?'selected':''}>Partnership</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Industry / nature of business</label>
+        <input type="text" data-field="businessIndustry" value="${escapeHtml(c.businessIndustry)}" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Expected gross business income (year 1)</label>
+      <select data-field="grossIncomeRange">
+        <option value="">--</option>
+        <option value="under_50" ${c.grossIncomeRange==='under_50'?'selected':''}>Under $50,000</option>
+        <option value="50_75" ${c.grossIncomeRange==='50_75'?'selected':''}>$50,000 – $75,000</option>
+        <option value="75_100" ${c.grossIncomeRange==='75_100'?'selected':''}>$75,000 – $100,000</option>
+        <option value="100_150" ${c.grossIncomeRange==='100_150'?'selected':''}>$100,000 – $150,000</option>
+        <option value="over_150" ${c.grossIncomeRange==='over_150'?'selected':''}>Over $150,000</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Expected net (after expenses) income</label>
+        <input type="number" data-field="netIncome" value="${c.netIncome}" placeholder="60000" />
+        <div class="help-text">Annual dollar amount</div>
+      </div>
+      <div class="field">
+        <label>Other household income (spouse W-2, etc.)</label>
+        <input type="number" data-field="otherIncome" value="${c.otherIncome}" placeholder="0" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Combined household AGI for 2026 <span class="req">*</span></label>
+      <input type="number" data-field="householdAgi" value="${c.householdAgi}" placeholder="85000" />
+      <div class="help-text">Critical: This drives the subsidy / cliff calculation</div>
+    </div>
+    <div class="info-box">
+      <strong>2026 subsidy cliff (400% FPL):</strong> Single $62,600 • Couple $84,600 • Family of 4 $128,600 — household income above this threshold means no premium tax credits.
+    </div>
+  `;
+}
+
+function sectionCurrent(c) {
+  const sepOpts = [
+    { v: 'loss_employer', l: 'Involuntary loss of employer coverage' },
+    { v: 'cobra_end', l: 'COBRA exhaustion (not voluntary)' },
+    { v: 'marriage', l: 'Recent or upcoming marriage' },
+    { v: 'birth', l: 'Birth, adoption, or placement of a child' },
+    { v: 'move', l: 'Permanent move to a new area' },
+    { v: 'low_income', l: 'Income below 150% FPL (year-round SEP)' },
+    { v: 'none', l: 'None — must wait for Open Enrollment (Nov 1 – Jan 15)' }
+  ];
+  const sep = c.sepTriggers || [];
+  return `
+    <div class="section-head"><h2>Current coverage</h2></div>
+    <div class="field">
+      <label>Current health insurance</label>
+      <select data-field="currentCoverageType">
+        <option value="">--</option>
+        <option value="employer" ${c.currentCoverageType==='employer'?'selected':''}>Employer plan (current)</option>
+        <option value="spouse" ${c.currentCoverageType==='spouse'?'selected':''}>Spouse's employer plan</option>
+        <option value="aca" ${c.currentCoverageType==='aca'?'selected':''}>ACA marketplace plan</option>
+        <option value="cobra" ${c.currentCoverageType==='cobra'?'selected':''}>COBRA</option>
+        <option value="none" ${c.currentCoverageType==='none'?'selected':''}>None / uninsured</option>
+        <option value="other" ${c.currentCoverageType==='other'?'selected':''}>Other</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Current carrier &amp; plan name</label>
+        <input type="text" data-field="currentCarrier" value="${escapeHtml(c.currentCarrier)}" />
+      </div>
+      <div class="field">
+        <label>Plan name / tier</label>
+        <input type="text" data-field="currentPlanName" value="${escapeHtml(c.currentPlanName)}" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Monthly premium paid</label>
+        <input type="number" data-field="currentPremium" value="${c.currentPremium}" placeholder="450" />
+      </div>
+      <div class="field">
+        <label>Annual deductible</label>
+        <input type="number" data-field="currentDeductible" value="${c.currentDeductible}" placeholder="3000" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Coverage termination date</label>
+        <input type="date" data-field="coverageEndDate" value="${c.coverageEndDate}" />
+      </div>
+      <div class="field">
+        <label>Reason for leaving</label>
+        <input type="text" data-field="reasonLeaving" value="${escapeHtml(c.reasonLeaving)}" placeholder="Going self-employed" />
+      </div>
+    </div>
+    <h3 style="margin: 16px 0 10px;">Special Enrollment Period (SEP) triggers</h3>
+    <div class="info-box warn">
+      <strong>Important:</strong> Voluntarily dropping employer coverage does NOT trigger an SEP. Client must have an involuntary qualifying event, or wait for Open Enrollment.
+    </div>
+    ${sepOpts.map(o => `
+      <label class="checkrow">
+        <input type="checkbox" data-multi="sepTriggers" value="${o.v}" ${sep.includes(o.v)?'checked':''} />
+        <span>${o.l}</span>
+      </label>
+    `).join('')}
+  `;
+}
+
+function sectionHealth(c) {
+  const events = c.upcomingEvents || [];
+  const evOpts = [
+    { v: 'surgery', l: 'Planned surgery' },
+    { v: 'pregnancy', l: 'Pregnancy / childbirth planned' },
+    { v: 'dental', l: 'Major dental work' },
+    { v: 'specialist', l: 'Specialist evaluation for existing condition' },
+    { v: 'mental_health', l: 'Mental health treatment' },
+    { v: 'none', l: 'None anticipated' }
+  ];
+
+  const meds = c.medicationsList || [];
+  const familyMembers = getFamilyMembers(c);
+
+  return `
+    <div class="section-head"><h2>Health &amp; medication profile</h2></div>
+    <div class="field">
+      <label>Chronic conditions (any family member): diabetes, hypertension, asthma, etc.</label>
+      <textarea data-field="chronicConditions" rows="3" placeholder="Type 2 diabetes (client), seasonal asthma (child)">${escapeHtml(c.chronicConditions)}</textarea>
+    </div>
+
+    <div class="field">
+      <label>Current prescription medications</label>
+      <div class="help-text">Start typing a medication name — suggestions will appear from a database of ~280 commonly prescribed medications. You can also type any custom name.</div>
+      <div class="med-list" id="med-list">
+        ${meds.length === 0 ? `<div class="med-list-empty">No medications added yet. Click "Add medication" below.</div>` : meds.map((m, i) => `
+          <div class="med-row">
+            <div>
+              <span class="med-row-name">${escapeHtml(m.name)}</span>
+              ${m.brand ? `<span class="med-row-brand">(${escapeHtml(m.brand)})</span>` : ''}
+            </div>
+            <div class="med-row-meta">${escapeHtml(m.dose || '—')}</div>
+            <div class="med-row-meta">${escapeHtml(m.frequency || '—')}</div>
+            <div class="med-row-meta">${escapeHtml(m.forWhom || '—')}</div>
+            <div><button class="btn btn-danger btn-sm" onclick="removeMed(${i})">×</button></div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top: 10px;" onclick="toggleMedAddForm()">+ Add medication</button>
+
+      <div class="med-add-form" id="med-add-form" style="display: none;">
+        <h4>Add medication</h4>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom: 10px;">
+            <label>Medication name</label>
+            <div class="autocomplete-wrap">
+              <input type="text" id="med-name-input" placeholder="Start typing — e.g. atorva..." autocomplete="off" />
+              <div class="autocomplete-dropdown" id="med-name-dropdown"></div>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <label>Dose / strength</label>
+            <input type="text" id="med-dose-input" placeholder="20mg, 500mg, 1 puff" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom: 10px;">
+            <label>Frequency</label>
+            <select id="med-freq-input">
+              <option value="">--</option>
+              ${FREQUENCIES.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <label>For whom</label>
+            <select id="med-for-input">
+              <option value="">--</option>
+              ${familyMembers.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}
+              <option value="Other">Other (specify in notes)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label>Notes (optional)</label>
+          <input type="text" id="med-notes-input" placeholder="Started 2024, well-tolerated, etc." />
+        </div>
+        <div class="med-form-actions">
+          <button class="btn btn-ghost btn-sm" onclick="toggleMedAddForm()">Cancel</button>
+          <button class="btn btn-sm" onclick="saveMedFromForm()">Save medication</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Additional medication notes (over-the-counter, supplements, etc.)</label>
+      <textarea data-field="medications" rows="2" placeholder="OTC: daily aspirin 81mg, vitamin D 2000IU">${escapeHtml(c.medications)}</textarea>
+    </div>
+
+    <div class="field">
+      <label>Upcoming planned medical events in next 12 months</label>
+      ${evOpts.map(o => `
+        <label class="checkrow">
+          <input type="checkbox" data-multi="upcomingEvents" value="${o.v}" ${events.includes(o.v)?'checked':''} />
+          <span>${o.l}</span>
+        </label>
+      `).join('')}
+    </div>
+    <div class="field">
+      <label>Annual medical utilization pattern</label>
+      <select data-field="utilization">
+        <option value="">--</option>
+        <option value="rare" ${c.utilization==='rare'?'selected':''}>Rare (1–2 visits/year)</option>
+        <option value="moderate" ${c.utilization==='moderate'?'selected':''}>Moderate (3–6 visits/year, occasional Rx)</option>
+        <option value="frequent" ${c.utilization==='frequent'?'selected':''}>Frequent (monthly visits, multiple Rx)</option>
+        <option value="heavy" ${c.utilization==='heavy'?'selected':''}>Heavy (specialist care, ongoing treatment)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Preferred providers / hospitals (in-network priority)</label>
+      <textarea data-field="preferredProviders" rows="2" placeholder="McLeod Health (Florence), Dr. Smith family medicine">${escapeHtml(c.preferredProviders)}</textarea>
+    </div>
+  `;
+}
+
+function sectionShare(c) {
+  const lifestyle = c.lifestyleFactors || [];
+  return `
+    <div class="section-head"><h2>Health sharing ministry eligibility</h2></div>
+    <div class="info-box">
+      Most health sharing programs have lifestyle and faith-based requirements. Answer honestly — if a program isn't a fit, we'll recommend a different strategy.
+    </div>
+    <div class="field">
+      <label>Religious / faith alignment</label>
+      <select data-field="faithAlignment">
+        <option value="">--</option>
+        <option value="christian" ${c.faithAlignment==='christian'?'selected':''}>Christian (most programs require this)</option>
+        <option value="other" ${c.faithAlignment==='other'?'selected':''}>Other faith</option>
+        <option value="none" ${c.faithAlignment==='none'?'selected':''}>No specific religious affiliation (Sedera, Zion HealthShare options)</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Tobacco / nicotine use (past 12 months)</label>
+        <select data-field="tobacco12mo">
+          <option value="">--</option>
+          <option value="none" ${c.tobacco12mo==='none'?'selected':''}>None</option>
+          <option value="yes" ${c.tobacco12mo==='yes'?'selected':''}>Yes — would need to quit</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Alcohol use</label>
+        <select data-field="alcoholUse">
+          <option value="">--</option>
+          <option value="moderate" ${c.alcoholUse==='moderate'?'selected':''}>None or social/moderate</option>
+          <option value="heavy" ${c.alcoholUse==='heavy'?'selected':''}>Heavy / daily</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Other lifestyle factors (check any that apply)</label>
+      <label class="checkrow"><input type="checkbox" data-multi="lifestyleFactors" value="drug" ${lifestyle.includes('drug')?'checked':''} /><span>Recreational drug use</span></label>
+      <label class="checkrow"><input type="checkbox" data-multi="lifestyleFactors" value="bmi" ${lifestyle.includes('bmi')?'checked':''} /><span>BMI over 40</span></label>
+      <label class="checkrow"><input type="checkbox" data-multi="lifestyleFactors" value="none" ${lifestyle.includes('none')?'checked':''} /><span>None of the above</span></label>
+    </div>
+    <div class="field">
+      <label>Comfortable with a coverage option that is NOT insurance and has no legal guarantee of payment?</label>
+      <select data-field="acceptNonInsurance">
+        <option value="">--</option>
+        <option value="yes" ${c.acceptNonInsurance==='yes'?'selected':''}>Yes — willing to accept risk for lower cost</option>
+        <option value="no" ${c.acceptNonInsurance==='no'?'selected':''}>No — want real insurance</option>
+        <option value="maybe" ${c.acceptNonInsurance==='maybe'?'selected':''}>Need more information to decide</option>
+      </select>
+    </div>
+  `;
+}
+
+function sectionPrefs(c) {
+  return `
+    <div class="section-head"><h2>Preferences &amp; priorities</h2></div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Interest in Direct Primary Care (DPC)</label>
+        <select data-field="dpcInterest">
+          <option value="">--</option>
+          <option value="very" ${c.dpcInterest==='very'?'selected':''}>Very interested</option>
+          <option value="open" ${c.dpcInterest==='open'?'selected':''}>Open to it</option>
+          <option value="learn" ${c.dpcInterest==='learn'?'selected':''}>Need to learn more</option>
+          <option value="no" ${c.dpcInterest==='no'?'selected':''}>Not interested</option>
+        </select>
+        <div class="help-text">Monthly membership with a doctor, unlimited visits</div>
+      </div>
+      <div class="field">
+        <label>Interest in cash-benefit products (hospital indemnity, accident, critical illness)</label>
+        <select data-field="cashBenefitInterest">
+          <option value="">--</option>
+          <option value="yes" ${c.cashBenefitInterest==='yes'?'selected':''}>Yes — want as part of package</option>
+          <option value="maybe" ${c.cashBenefitInterest==='maybe'?'selected':''}>Maybe — depends on cost</option>
+          <option value="no" ${c.cashBenefitInterest==='no'?'selected':''}>No</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Dental coverage needs</label>
+        <select data-field="dentalNeeds">
+          <option value="">--</option>
+          <option value="prev" ${c.dentalNeeds==='prev'?'selected':''}>Preventive only (cleanings, exams)</option>
+          <option value="basic" ${c.dentalNeeds==='basic'?'selected':''}>Preventive + basic (fillings)</option>
+          <option value="comp" ${c.dentalNeeds==='comp'?'selected':''}>Comprehensive (including major work, ortho)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Vision coverage needs</label>
+        <select data-field="visionNeeds">
+          <option value="">--</option>
+          <option value="full" ${c.visionNeeds==='full'?'selected':''}>Annual exam + glasses/contacts</option>
+          <option value="exam" ${c.visionNeeds==='exam'?'selected':''}>Annual exam only</option>
+          <option value="no" ${c.visionNeeds==='no'?'selected':''}>Not a priority</option>
+        </select>
+      </div>
+    </div>
+  `;
+}
+
+function sectionFinance(c) {
+  return `
+    <div class="section-head"><h2>Financial position &amp; risk tolerance</h2></div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Liquid savings / emergency fund</label>
+        <select data-field="liquidSavings">
+          <option value="">--</option>
+          <option value="under_5" ${c.liquidSavings==='under_5'?'selected':''}>Under $5,000</option>
+          <option value="5-15" ${c.liquidSavings==='5-15'?'selected':''}>$5,000 – $15,000</option>
+          <option value="15-50" ${c.liquidSavings==='15-50'?'selected':''}>$15,000 – $50,000</option>
+          <option value="50+" ${c.liquidSavings==='50+'?'selected':''}>Over $50,000</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Retirement accounts (estimated total)</label>
+        <input type="text" data-field="retirementBalance" value="${escapeHtml(c.retirementBalance)}" placeholder="$250,000" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Comfort with high-deductible plan ($5,000–$8,500 deductible)</label>
+      <select data-field="hdhpComfort">
+        <option value="">--</option>
+        <option value="yes" ${c.hdhpComfort==='yes'?'selected':''}>Comfortable — have savings to cover</option>
+        <option value="no" ${c.hdhpComfort==='no'?'selected':''}>Uncomfortable — prefer lower deductible at higher premium</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Existing HSA account?</label>
+        <select data-field="hasHsa">
+          <option value="">--</option>
+          <option value="yes_funding" ${c.hasHsa==='yes_funding'?'selected':''}>Yes — currently funding</option>
+          <option value="yes_not_funding" ${c.hasHsa==='yes_not_funding'?'selected':''}>Yes — but not contributing</option>
+          <option value="no_interested" ${c.hasHsa==='no_interested'?'selected':''}>No — interested</option>
+          <option value="no" ${c.hasHsa==='no'?'selected':''}>No — not interested</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Existing disability income coverage?</label>
+        <select data-field="hasDisability">
+          <option value="">--</option>
+          <option value="yes_employer" ${c.hasDisability==='yes_employer'?'selected':''}>Yes — through prior employer (lost upon leaving)</option>
+          <option value="yes_individual" ${c.hasDisability==='yes_individual'?'selected':''}>Yes — individual policy</option>
+          <option value="no" ${c.hasDisability==='no'?'selected':''}>No — never had coverage</option>
+        </select>
+      </div>
+    </div>
+  `;
+}
+
+function sectionNotes(c) {
+  return `
+    <div class="section-head"><h2>Producer notes &amp; recommendation override</h2></div>
+    <div class="info-box">
+      For producer use only — do not complete with client present.
+    </div>
+    <div class="field">
+      <label>DPC referral (practice name and contact)</label>
+      <input type="text" data-field="dpcReferral" value="${escapeHtml(c.dpcReferral)}" placeholder="PartnerMD Florence, Dr. Jones" />
+    </div>
+    <div class="field">
+      <label>Override automatic recommendation (optional)</label>
+      <select data-field="overrideRecommendation">
+        <option value="">Use automatic recommendation</option>
+        <option value="A" ${c.overrideRecommendation==='A'?'selected':''}>Package A — Solo Entrepreneur</option>
+        <option value="B" ${c.overrideRecommendation==='B'?'selected':''}>Package B — DPC + Bronze HSA</option>
+        <option value="B-Family" ${c.overrideRecommendation==='B-Family'?'selected':''}>Package B — Business Family</option>
+        <option value="C" ${c.overrideRecommendation==='C'?'selected':''}>Package C — Traditional ACA</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Strategy notes &amp; follow-up</label>
+      <textarea data-field="strategyNotes" rows="8" placeholder="Carriers to quote, supplemental products, next-step items, conversation highlights, family-glitch math, etc.">${escapeHtml(c.strategyNotes)}</textarea>
+    </div>
+  `;
+}
+
+// ============================================================
+// MEDICATION MANAGEMENT
+// ============================================================
+function getFamilyMembers(c) {
+  const members = [];
+  if (c.clientName) members.push(c.clientName);
+  if ((c.maritalStatus === 'married' || c.maritalStatus === 'domestic') && c.spouseName) {
+    members.push(c.spouseName);
+  }
+  (c.dependents || []).forEach(d => {
+    if (d.name) members.push(d.name);
+  });
+  return members;
+}
+
+function toggleMedAddForm() {
+  const form = document.getElementById('med-add-form');
+  if (!form) return;
+  const isHidden = form.style.display === 'none' || form.style.display === '';
+  form.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) {
+    // Reset and bind autocomplete
+    document.getElementById('med-name-input').value = '';
+    document.getElementById('med-dose-input').value = '';
+    document.getElementById('med-freq-input').value = '';
+    document.getElementById('med-for-input').value = '';
+    document.getElementById('med-notes-input').value = '';
+    setupMedAutocomplete();
+    setTimeout(() => document.getElementById('med-name-input').focus(), 50);
+  }
+}
+
+function setupMedAutocomplete() {
+  const input = document.getElementById('med-name-input');
+  const dropdown = document.getElementById('med-name-dropdown');
+  if (!input || !dropdown) return;
+
+  let selectedBrand = '';
+  let highlightIdx = -1;
+  let currentMatches = [];
+
+  function search(term) {
+    term = term.toLowerCase().trim();
+    if (term.length < 2) return [];
+    const matches = [];
+    for (const m of MEDS) {
+      const generic = m[0];
+      const brands = m.slice(1);
+      // Match against generic and brand names
+      if (generic.toLowerCase().includes(term)) {
+        matches.push({ generic, brands, primary: generic });
+      } else {
+        const matchBrand = brands.find(b => b.toLowerCase().includes(term));
+        if (matchBrand) {
+          matches.push({ generic, brands, primary: matchBrand });
+        }
+      }
+      if (matches.length >= 12) break;
+    }
+    // Sort: starts-with matches first, then contains
+    matches.sort((a, b) => {
+      const aStart = a.primary.toLowerCase().startsWith(term) ? 0 : 1;
+      const bStart = b.primary.toLowerCase().startsWith(term) ? 0 : 1;
+      return aStart - bStart;
+    });
+    return matches.slice(0, 10);
+  }
+
+  function renderDropdown(matches) {
+    if (matches.length === 0) {
+      dropdown.innerHTML = '<div class="ac-no-match">No matches in database — you can still type a custom name.</div>';
+      dropdown.classList.add('visible');
+      return;
+    }
+    dropdown.innerHTML = matches.map((m, i) => `
+      <div class="ac-item ${i === highlightIdx ? 'highlighted' : ''}" data-idx="${i}">
+        <strong>${escapeHtml(m.generic)}</strong>${m.brands.length > 0 ? ` <span class="ac-brand">(${escapeHtml(m.brands.join(', '))})</span>` : ''}
+      </div>
+    `).join('');
+    dropdown.classList.add('visible');
+    dropdown.querySelectorAll('.ac-item').forEach(item => {
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const idx = parseInt(item.getAttribute('data-idx'));
+        selectMatch(matches[idx]);
+      });
+    });
+  }
+
+  function selectMatch(m) {
+    input.value = m.generic;
+    selectedBrand = m.brands.length > 0 ? m.brands[0] : '';
+    input.setAttribute('data-brand', selectedBrand);
+    dropdown.classList.remove('visible');
+    // Auto-focus to dose field
+    const doseInput = document.getElementById('med-dose-input');
+    if (doseInput) doseInput.focus();
+  }
+
+  input.addEventListener('input', () => {
+    selectedBrand = '';
+    input.removeAttribute('data-brand');
+    highlightIdx = -1;
+    currentMatches = search(input.value);
+    if (input.value.trim().length >= 2) {
+      renderDropdown(currentMatches);
+    } else {
+      dropdown.classList.remove('visible');
+    }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (!dropdown.classList.contains('visible')) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      highlightIdx = Math.min(highlightIdx + 1, currentMatches.length - 1);
+      renderDropdown(currentMatches);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      highlightIdx = Math.max(highlightIdx - 1, -1);
+      renderDropdown(currentMatches);
+    } else if (e.key === 'Enter' && highlightIdx >= 0) {
+      e.preventDefault();
+      selectMatch(currentMatches[highlightIdx]);
+    } else if (e.key === 'Escape') {
+      dropdown.classList.remove('visible');
+    }
+  });
+
+  input.addEventListener('blur', () => {
+    // Delay to allow click events to fire
+    setTimeout(() => dropdown.classList.remove('visible'), 200);
+  });
+}
+
+function saveMedFromForm() {
+  const c = getCurrentClient();
+  if (!c) return;
+  const nameInput = document.getElementById('med-name-input');
+  const name = nameInput.value.trim();
+  if (!name) {
+    toast('Medication name is required');
+    return;
+  }
+  const med = {
+    name: name,
+    brand: nameInput.getAttribute('data-brand') || '',
+    dose: document.getElementById('med-dose-input').value.trim(),
+    frequency: document.getElementById('med-freq-input').value,
+    forWhom: document.getElementById('med-for-input').value,
+    notes: document.getElementById('med-notes-input').value.trim()
+  };
+  c.medicationsList = c.medicationsList || [];
+  c.medicationsList.push(med);
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  renderIntakeSection();
+  toast('Medication added');
+}
+
+function removeMed(idx) {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.medicationsList.splice(idx, 1);
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  renderIntakeSection();
+}
+
+// ============================================================
+// COST STACK CALCULATOR
+// ============================================================
+// Returns family composition descriptor: 'single', 'couple', 'singleParent', 'family'
+function getFamilyComposition(c) {
+  const hasSpouse = (c.maritalStatus === 'married' || c.maritalStatus === 'domestic') && c.spouseName;
+  const depCount = (c.dependents || []).filter(d => d.name).length;
+  if (hasSpouse && depCount > 0) return 'family';
+  if (hasSpouse) return 'couple';
+  if (depCount > 0) return 'singleParent';
+  return 'single';
+}
+
+// Default cost stack by recommended package and family composition.
+// 2026 South Carolina market estimates — broker should refine for each client.
+function getDefaultCostStack(pkgCode, composition) {
+  // Base structures per package
+  const stacks = {
+    'A': {
+      single: [
+        { id: 'dpc', label: 'DPC membership (e.g. Freedom Family Care)', monthly: 100 },
+        { id: 'healthShare', label: 'Health share (CHM Bronze + Plus, or Zion)', monthly: 157 },
+        { id: 'dental', label: 'Standalone dental', monthly: 35 },
+        { id: 'vision', label: 'Standalone vision', monthly: 15 },
+        { id: 'indemnity', label: 'Hospital indemnity (cash benefit)', monthly: 45 },
+        { id: 'rx', label: 'Rx budget (Cost Plus Drugs / DPC dispensary)', monthly: 25 }
+      ],
+      couple: [
+        { id: 'dpc', label: 'DPC membership (couple)', monthly: 200 },
+        { id: 'healthShare', label: 'Health share (CHM 2 units)', monthly: 314 },
+        { id: 'dental', label: 'Standalone dental', monthly: 65 },
+        { id: 'vision', label: 'Standalone vision', monthly: 25 },
+        { id: 'indemnity', label: 'Hospital indemnity (couple)', monthly: 75 },
+        { id: 'rx', label: 'Rx budget', monthly: 50 }
+      ],
+      singleParent: [
+        { id: 'dpc', label: 'DPC membership (single parent family)', monthly: 125 },
+        { id: 'healthShare', label: 'Health share (CHM 2 units)', monthly: 314 },
+        { id: 'dental', label: 'Family dental', monthly: 80 },
+        { id: 'vision', label: 'Family vision', monthly: 30 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 95 },
+        { id: 'rx', label: 'Rx budget', monthly: 35 }
+      ],
+      family: [
+        { id: 'dpc', label: 'DPC membership (family max)', monthly: 200 },
+        { id: 'healthShare', label: 'Health share (CHM 3 units, family max)', monthly: 471 },
+        { id: 'dental', label: 'Family dental', monthly: 95 },
+        { id: 'vision', label: 'Family vision', monthly: 35 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 110 },
+        { id: 'rx', label: 'Rx budget', monthly: 50 }
+      ]
+    },
+    'B': {
+      single: [
+        { id: 'dpc', label: 'DPC membership', monthly: 100 },
+        { id: 'aca', label: 'ACA Bronze HSA-qualified plan', monthly: 450 },
+        { id: 'dental', label: 'Standalone dental', monthly: 35 },
+        { id: 'vision', label: 'Standalone vision', monthly: 15 },
+        { id: 'indemnity', label: 'Hospital indemnity', monthly: 45 },
+        { id: 'ci', label: 'Critical illness rider', monthly: 20 }
+      ],
+      couple: [
+        { id: 'dpc', label: 'DPC membership (couple)', monthly: 200 },
+        { id: 'aca', label: 'ACA Bronze HSA (couple)', monthly: 900 },
+        { id: 'dental', label: 'Standalone dental', monthly: 65 },
+        { id: 'vision', label: 'Standalone vision', monthly: 25 },
+        { id: 'indemnity', label: 'Hospital indemnity (couple)', monthly: 75 },
+        { id: 'ci', label: 'Critical illness', monthly: 35 }
+      ],
+      singleParent: [
+        { id: 'dpc', label: 'DPC membership (family)', monthly: 125 },
+        { id: 'aca', label: 'ACA Bronze HSA (subsidized for family glitch)', monthly: 600 },
+        { id: 'dental', label: 'Family dental', monthly: 80 },
+        { id: 'vision', label: 'Family vision', monthly: 30 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 95 },
+        { id: 'ci', label: 'Critical illness on parent', monthly: 30 }
+      ],
+      family: [
+        { id: 'dpc', label: 'DPC membership (family max)', monthly: 200 },
+        { id: 'aca', label: 'ACA Bronze HSA (family)', monthly: 1500 },
+        { id: 'dental', label: 'Family dental', monthly: 95 },
+        { id: 'vision', label: 'Family vision', monthly: 35 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 110 },
+        { id: 'ci', label: 'Critical illness on breadwinner', monthly: 35 }
+      ]
+    },
+    'B-Family': {
+      family: [
+        { id: 'dpc', label: 'Family DPC membership', monthly: 200 },
+        { id: 'aca', label: 'Bronze HSA ACA (family)', monthly: 1500 },
+        { id: 'dental', label: 'Family dental + ortho rider', monthly: 110 },
+        { id: 'vision', label: 'Family vision', monthly: 35 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 110 },
+        { id: 'accident', label: 'Accident plan (active kids)', monthly: 35 },
+        { id: 'ci', label: 'Critical illness on breadwinner', monthly: 45 },
+        { id: 'disability', label: 'Disability income on breadwinner', monthly: 90 }
+      ]
+    },
+    'C': {
+      single: [
+        { id: 'aca', label: 'Subsidized ACA Silver or Bronze plan', monthly: 200 },
+        { id: 'dental', label: 'Standalone dental (cheaper than ACA add-on)', monthly: 35 },
+        { id: 'vision', label: 'Standalone vision', monthly: 15 },
+        { id: 'indemnity', label: 'Hospital indemnity (optional gap filler)', monthly: 45 }
+      ],
+      couple: [
+        { id: 'aca', label: 'Subsidized ACA Silver (couple)', monthly: 350 },
+        { id: 'dental', label: 'Dental (couple)', monthly: 65 },
+        { id: 'vision', label: 'Vision (couple)', monthly: 25 },
+        { id: 'indemnity', label: 'Hospital indemnity (couple)', monthly: 75 }
+      ],
+      singleParent: [
+        { id: 'aca', label: 'Subsidized ACA Silver (single parent)', monthly: 280 },
+        { id: 'dental', label: 'Family dental', monthly: 80 },
+        { id: 'vision', label: 'Family vision', monthly: 30 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 95 }
+      ],
+      family: [
+        { id: 'aca', label: 'Subsidized ACA Silver (family)', monthly: 500 },
+        { id: 'dental', label: 'Family dental', monthly: 95 },
+        { id: 'vision', label: 'Family vision', monthly: 35 },
+        { id: 'indemnity', label: 'Hospital indemnity (family)', monthly: 110 }
+      ]
+    }
+  };
+  // Treat B-Family as B base unless family composition
+  let pkg = stacks[pkgCode];
+  if (pkgCode === 'B-Family' && composition !== 'family') pkg = stacks['B'];
+  if (!pkg) pkg = stacks['B'];
+  // Pick composition slice
+  const slice = pkg[composition] || pkg.family || pkg.single || pkg.couple;
+  return slice.map(item => Object.assign({}, item));
+}
+
+// Get default unsubsidized ACA comparison cost
+function getDefaultAcaComparison(composition) {
+  const acaCosts = {
+    single: 850,
+    couple: 1700,
+    singleParent: 1100,
+    family: 2300
+  };
+  return acaCosts[composition] || 1700;
+}
+
+function initializeCostStack(c) {
+  if (c.costStack && c.costStack.length > 0) return;
+  const reco = calculateRecommendation(c);
+  const composition = getFamilyComposition(c);
+  c.costStack = getDefaultCostStack(reco.package, composition);
+  c.acaComparisonMonthly = getDefaultAcaComparison(composition);
+  c.updatedAt = new Date().toISOString();
+  saveData();
+}
+
+function updateCostStackItem(idx, field, value) {
+  const c = getCurrentClient();
+  if (!c) return;
+  if (!c.costStack[idx]) return;
+  if (field === 'monthly') {
+    c.costStack[idx].monthly = parseFloat(value) || 0;
+  } else {
+    c.costStack[idx][field] = value;
+  }
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  // Update total in place without full re-render to preserve focus
+  updateCostStackTotal();
+}
+
+function updateAcaComparison(value) {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.acaComparisonMonthly = parseFloat(value) || 0;
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  updateCostStackTotal();
+}
+
+function updateCostStackTotal() {
+  const c = getCurrentClient();
+  if (!c) return;
+  const total = c.costStack.reduce((s, item) => s + (parseFloat(item.monthly) || 0), 0);
+  const annual = total * 12;
+  const aca = c.acaComparisonMonthly || 0;
+  const acaAnnual = aca * 12;
+  const savings = aca - total;
+  const savingsAnnual = savings * 12;
+
+  const totalEl = document.getElementById('cost-stack-total-monthly');
+  const annualEl = document.getElementById('cost-stack-total-annual');
+  const acaEl = document.getElementById('savings-aca');
+  const stackEl = document.getElementById('savings-stack');
+  const savingsEl = document.getElementById('savings-amount');
+
+  if (totalEl) totalEl.textContent = formatCurrency(total);
+  if (annualEl) annualEl.textContent = formatCurrency(annual);
+  if (acaEl) acaEl.textContent = formatCurrency(aca) + '/mo';
+  if (stackEl) stackEl.textContent = formatCurrency(total) + '/mo';
+  if (savingsEl) {
+    savingsEl.textContent = (savings >= 0 ? '+' : '') + formatCurrency(savings) + '/mo';
+    savingsEl.style.color = savings >= 0 ? 'var(--sage)' : 'var(--coral)';
+  }
+  const savingsAnnualEl = document.getElementById('savings-annual');
+  if (savingsAnnualEl) savingsAnnualEl.textContent = (savingsAnnual >= 0 ? '+' : '') + formatCurrency(savingsAnnual) + '/yr';
+}
+
+function formatCurrency(n) {
+  return '$' + Math.round(n).toLocaleString();
+}
+
+function addCostStackItem() {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.costStack.push({ id: 'custom_' + Date.now(), label: 'Other', monthly: 0 });
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  render();
+}
+
+function removeCostStackItem(idx) {
+  const c = getCurrentClient();
+  if (!c) return;
+  c.costStack.splice(idx, 1);
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  render();
+}
+
+function resetCostStack() {
+  if (!confirm('Reset the cost stack to default 2026 estimates? Any custom edits will be lost.')) return;
+  const c = getCurrentClient();
+  if (!c) return;
+  const reco = calculateRecommendation(c);
+  const composition = getFamilyComposition(c);
+  c.costStack = getDefaultCostStack(reco.package, composition);
+  c.acaComparisonMonthly = getDefaultAcaComparison(composition);
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  render();
+}
+
+function renderCostStack(c) {
+  initializeCostStack(c);
+  const total = c.costStack.reduce((s, item) => s + (parseFloat(item.monthly) || 0), 0);
+  const annual = total * 12;
+  const aca = c.acaComparisonMonthly || 0;
+  const savings = aca - total;
+  const savingsAnnual = savings * 12;
+
+  return `
+    <div class="panel">
+      <div class="section-head"><h2>Monthly cost stack calculator</h2></div>
+      <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 12px;">
+        These are 2026 South Carolina market estimates pre-populated based on the recommended package and family composition. Edit any line to refine for this specific client. The total updates automatically and saves to the client record.
+      </p>
+
+      <div class="cost-stack">
+        <div class="cost-stack-row cost-stack-header">
+          <div>Component</div>
+          <div style="text-align: right;">Monthly</div>
+          <div style="text-align: right;">Annual</div>
+          <div></div>
+        </div>
+        ${c.costStack.map((item, i) => `
+          <div class="cost-stack-row">
+            <div>
+              <input type="text" class="label-input" value="${escapeHtml(item.label)}"
+                onchange="updateCostStackItem(${i}, 'label', this.value)" />
+            </div>
+            <div>
+              <input type="number" min="0" step="1" value="${item.monthly}"
+                onchange="updateCostStackItem(${i}, 'monthly', this.value)"
+                oninput="updateCostStackTotal()" />
+            </div>
+            <div class="annual">${formatCurrency(item.monthly * 12)}</div>
+            <div><button class="btn btn-danger btn-sm" onclick="removeCostStackItem(${i})" title="Remove">×</button></div>
+          </div>
+        `).join('')}
+        <div class="cost-stack-row cost-stack-total">
+          <div>Total monthly stack</div>
+          <div style="text-align: right;" id="cost-stack-total-monthly">${formatCurrency(total)}</div>
+          <div class="annual" id="cost-stack-total-annual">${formatCurrency(annual)}</div>
+          <div></div>
+        </div>
+        <div class="cost-stack-add-row no-print">
+          <button onclick="addCostStackItem()">+ Add line item</button>
+          <button onclick="resetCostStack()" style="margin-left: 8px;">↻ Reset to defaults</button>
+        </div>
+      </div>
+
+      <h3 style="margin: 20px 0 8px; font-family: Georgia, serif;">Compared to unsubsidized ACA</h3>
+      <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 10px;">
+        Enter the estimated monthly premium for a comparable unsubsidized ACA Gold plan to show the client the all-in savings.
+      </p>
+      <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 14px;">
+        <label style="font-weight: 600;">Unsubsidized ACA Gold monthly premium:</label>
+        <input type="number" min="0" step="1" value="${aca}"
+          style="width: 130px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 3px; text-align: right;"
+          onchange="updateAcaComparison(this.value)"
+          oninput="updateCostStackTotal()" />
+      </div>
+
+      <div class="cost-stack-savings">
+        <div class="savings-card">
+          <div class="lbl">Unsubsidized ACA</div>
+          <div class="val" id="savings-aca">${formatCurrency(aca)}/mo</div>
+          <div class="sub">${formatCurrency(aca * 12)}/year</div>
+        </div>
+        <div class="savings-card">
+          <div class="lbl">This package stack</div>
+          <div class="val" id="savings-stack">${formatCurrency(total)}/mo</div>
+          <div class="sub">${formatCurrency(annual)}/year</div>
+        </div>
+        <div class="savings-card">
+          <div class="lbl">Monthly difference</div>
+          <div class="val" id="savings-amount" style="color: ${savings >= 0 ? 'var(--sage)' : 'var(--coral)'};">
+            ${savings >= 0 ? '+' : ''}${formatCurrency(savings)}/mo
+          </div>
+          <div class="sub" id="savings-annual">${savingsAnnual >= 0 ? '+' : ''}${formatCurrency(savingsAnnual)}/yr</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// CLIENT ONE-PAGER
+// ============================================================
+function renderOnepager() {
+  const c = getCurrentClient();
+  if (!c) { state.view = 'dashboard'; return renderDashboard(); }
+  const reco = calculateRecommendation(c);
+  const pkg = PACKAGES[reco.package] || PACKAGES['B'];
+  initializeCostStack(c);
+  const total = c.costStack.reduce((s, item) => s + (parseFloat(item.monthly) || 0), 0);
+
+  // Plain-language descriptions per package
+  const plainLanguage = {
+    'A': {
+      buying: [
+        'A direct relationship with a primary care doctor — unlimited visits, same-day appointments, no copays for primary care',
+        'A health sharing community to help pay larger medical bills like hospital stays or surgery',
+        'Stand-alone dental and vision coverage',
+        'A hospital indemnity cash benefit to help with deductibles and out-of-pocket costs'
+      ],
+      excludes: [
+        'Health sharing is NOT insurance and offers no legal guarantee of payment',
+        'Pre-existing conditions are typically excluded or limited for the first 1–3 years',
+        'Most health share programs do not pay for ongoing prescriptions, mental health, or routine wellness'
+      ]
+    },
+    'B': {
+      buying: [
+        'A direct relationship with a primary care doctor — unlimited visits, same-day appointments, no copays for primary care',
+        'A real Bronze HSA-qualified insurance plan to cover hospitalization and specialist care',
+        'A Health Savings Account (HSA) with tax-deductible contributions',
+        'Stand-alone dental and vision coverage',
+        'A hospital indemnity cash benefit and critical illness rider'
+      ],
+      excludes: [
+        'The ACA Bronze plan has a high deductible — you pay routine specialist visits out of pocket until the deductible is met',
+        'DPC membership fees are not currently HSA-eligible expenses',
+        'Indemnity and critical illness are cash-benefit products, not full medical insurance'
+      ]
+    },
+    'B-Family': {
+      buying: [
+        'A family DPC membership covering all members for primary care needs',
+        'A Bronze HSA-qualified family insurance plan to cover hospitalization and specialist care',
+        'A Health Savings Account (HSA) with tax-deductible contributions',
+        'Family dental and vision coverage',
+        'Hospital indemnity and accident plan for active kids',
+        'Critical illness rider on the breadwinner',
+        'Disability income protection on the breadwinner'
+      ],
+      excludes: [
+        'The ACA Bronze plan has a high deductible — you pay specialist visits out of pocket until the deductible is met',
+        'Disability income replaces a portion of lost income only — not full salary',
+        'Indemnity, accident, and critical illness are cash-benefit products, not full medical insurance'
+      ]
+    },
+    'C': {
+      buying: [
+        'A subsidized ACA marketplace plan with premium tax credits applied',
+        'Standard insurance benefits: doctor visits, hospital, prescriptions, mental health, maternity, preventive care',
+        'Cost-sharing reductions if income is under 250% of the federal poverty level',
+        'Optional stand-alone dental and vision coverage'
+      ],
+      excludes: [
+        'Coverage is tied to the marketplace plan year — re-enroll each fall',
+        'Out-of-network care is generally not covered (HMO/EPO) or has high cost share (PPO)',
+        'Subsidies adjust automatically if your income changes — report life changes promptly'
+      ]
+    }
+  };
+  const lang = plainLanguage[reco.package] || plainLanguage['B'];
+
+  return `
+    <div class="no-print" style="display:flex; justify-content: space-between; margin-bottom: 16px;">
+      <div>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('recommendation')">← Back to full report</button>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('dashboard')">Dashboard</button>
+      </div>
+      <div>
+        <button class="btn btn-gold" onclick="printOnepager()">🖨 Print client one-pager</button>
+      </div>
+    </div>
+
+    <div class="onepager">
+      <div class="onepager-header">
+        <div class="eyebrow">Your coverage strategy</div>
+        <h1>${escapeHtml(c.clientName || 'Client')}</h1>
+        <div class="sub">${escapeHtml(pkg.name)} — Prepared ${formatDate(c.updatedAt)}</div>
+      </div>
+
+      <div class="onepager-cost-summary">
+        <div class="item">
+          <div class="lbl">Your estimated monthly cost</div>
+          <div class="val">${formatCurrency(total)}/mo</div>
+        </div>
+        <div class="item">
+          <div class="lbl">Estimated annual cost</div>
+          <div class="val">${formatCurrency(total * 12)}/year</div>
+        </div>
+      </div>
+
+      <div class="onepager-section">
+        <h2>What this coverage gives you</h2>
+        <ul>
+          ${lang.buying.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+        </ul>
+      </div>
+
+      <div class="onepager-section">
+        <h2>What this coverage does not include</h2>
+        <ul>
+          ${lang.excludes.map(item => `<li class="exclude">${escapeHtml(item)}</li>`).join('')}
+        </ul>
+      </div>
+
+      <div class="onepager-section">
+        <h2>How it works in practice</h2>
+        <p><strong>Day-to-day care:</strong> ${reco.package === 'C' ? 'Use your in-network primary care doctor — your insurance handles the bill less your copay.' : 'Text or call your DPC doctor directly for any routine medical question. Most visits happen the same day or next day, with no copays.'}</p>
+        <p style="margin-top: 6px;"><strong>When something serious happens:</strong> ${reco.package === 'A' ? 'You submit the medical bills to your health sharing ministry. After your initial unshareable amount (IUA), eligible bills are shared with the community. Bills may take 30–90 days to be paid.' : 'You use your insurance card at the hospital or specialist. You pay your deductible, then insurance pays the rest up to your out-of-pocket maximum.'}</p>
+        <p style="margin-top: 6px;"><strong>Prescriptions:</strong> ${reco.package === 'A' ? 'Use Cost Plus Drugs (costplusdrugs.com) or your DPC dispensary for low-cost generics. Most chronic medications are far cheaper this way than with insurance.' : 'Use your insurance pharmacy benefit. For maintenance medications, also check Cost Plus Drugs — it is often cheaper than insurance copays.'}</p>
+      </div>
+
+      <div class="onepager-section">
+        <h2>Next steps</h2>
+        <ul>
+          <li>Review this plan and the full recommendation report</li>
+          <li>Sign and return the signature page</li>
+          <li>Your producer will initiate enrollment with each component carrier or program</li>
+          <li>Set a follow-up review for 6 months after enrollment to assess fit and make adjustments</li>
+        </ul>
+      </div>
+
+      <div class="onepager-footer">
+        ${state.branding.agencyName ? escapeHtml(state.branding.agencyName) + ' • ' : ''}
+        ${state.branding.agentName ? escapeHtml(state.branding.agentName) + ' • ' : ''}
+        ${state.branding.agentPhone ? escapeHtml(state.branding.agentPhone) + ' • ' : ''}
+        ${state.branding.agentEmail ? escapeHtml(state.branding.agentEmail) : ''}
+        <br/>
+        Coverage figures are 2026 estimates and require formal quotes for binding. This summary is not a contract for insurance.
+      </div>
+    </div>
+  `;
+}
+
+function printOnepager() {
+  document.body.classList.add('onepager-mode');
+  window.print();
+  setTimeout(() => document.body.classList.remove('onepager-mode'), 1000);
+}
+
+// ============================================================
+// SIGNATURE PAD
+// ============================================================
+class SignaturePad {
+  constructor(canvas, onChange) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.drawing = false;
+    this.hasContent = false;
+    this.onChange = onChange;
+    this.last = { x: 0, y: 0 };
+    this.bind();
+  }
+
+  bind() {
+    // Mouse
+    this.canvas.addEventListener('mousedown', (e) => this.startDraw(this.getPos(e)));
+    this.canvas.addEventListener('mousemove', (e) => this.drawTo(this.getPos(e)));
+    this.canvas.addEventListener('mouseup', () => this.stopDraw());
+    this.canvas.addEventListener('mouseleave', () => this.stopDraw());
+    // Touch
+    this.canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      this.startDraw(this.getTouchPos(e));
+    }, { passive: false });
+    this.canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      this.drawTo(this.getTouchPos(e));
+    }, { passive: false });
+    this.canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      this.stopDraw();
+    }, { passive: false });
+  }
+
+  // Translate viewport coordinates to canvas coordinates, accounting for any CSS scaling
+  getPos(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleX = this.canvas.width / rect.width;
+    const scaleY = this.canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  getTouchPos(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const t = e.touches[0] || e.changedTouches[0];
+    const scaleX = this.canvas.width / rect.width;
+    const scaleY = this.canvas.height / rect.height;
+    return {
+      x: (t.clientX - rect.left) * scaleX,
+      y: (t.clientY - rect.top) * scaleY
+    };
+  }
+
+  startDraw(pos) {
+    this.drawing = true;
+    this.last = pos;
+    this.hasContent = true;
+    this.hidePlaceholder();
+    // Draw a dot at the start so single clicks register
+    this.ctx.fillStyle = '#0F1F3F';
+    this.ctx.beginPath();
+    this.ctx.arc(pos.x, pos.y, 1.5, 0, Math.PI * 2);
+    this.ctx.fill();
+  }
+
+  drawTo(pos) {
+    if (!this.drawing) return;
+    this.ctx.lineWidth = 3;
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
+    this.ctx.strokeStyle = '#0F1F3F';
+    this.ctx.beginPath();
+    this.ctx.moveTo(this.last.x, this.last.y);
+    this.ctx.lineTo(pos.x, pos.y);
+    this.ctx.stroke();
+    this.last = pos;
+    this.hasContent = true;
+  }
+
+  stopDraw() {
+    if (this.drawing && this.onChange) this.onChange();
+    this.drawing = false;
+  }
+
+  hidePlaceholder() {
+    const placeholder = this.canvas.parentElement.querySelector('.sig-canvas-placeholder');
+    if (placeholder) placeholder.classList.add('hidden');
+  }
+
+  clear() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.hasContent = false;
+    const placeholder = this.canvas.parentElement.querySelector('.sig-canvas-placeholder');
+    if (placeholder) placeholder.classList.remove('hidden');
+    if (this.onChange) this.onChange();
+  }
+
+  isEmpty() { return !this.hasContent; }
+
+  toDataURL() {
+    return this.canvas.toDataURL('image/png');
+  }
+}
+
+const sigPads = {};
+
+function initSignaturePad(role) {
+  const canvas = document.getElementById('sig-canvas-' + role);
+  if (!canvas) return;
+  // Clear previous instance if any
+  if (sigPads[role]) sigPads[role] = null;
+  sigPads[role] = new SignaturePad(canvas);
+}
+
+function clearSig(role) {
+  if (sigPads[role]) {
+    sigPads[role].clear();
+    const status = document.getElementById('sig-status-' + role);
+    if (status) {
+      status.textContent = 'Not signed';
+      status.classList.remove('saved');
+    }
+  }
+}
+
+function saveSig(role) {
+  const c = getCurrentClient();
+  if (!c || !sigPads[role]) return;
+  if (sigPads[role].isEmpty()) {
+    toast('Please draw a signature first');
+    return;
+  }
+  const fieldMap = {
+    client: 'signatureClient',
+    spouse: 'signatureSpouse',
+    producer: 'signatureProducer'
+  };
+  c[fieldMap[role]] = sigPads[role].toDataURL();
+  if (!c.signedAt) c.signedAt = new Date().toISOString();
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  toast('Signature saved');
+  render();
+}
+
+function clearSavedSig(role) {
+  const c = getCurrentClient();
+  if (!c) return;
+  if (!confirm('Clear this saved signature?')) return;
+  const fieldMap = {
+    client: 'signatureClient',
+    spouse: 'signatureSpouse',
+    producer: 'signatureProducer'
+  };
+  c[fieldMap[role]] = '';
+  c.updatedAt = new Date().toISOString();
+  saveData();
+  render();
+}
+
+
+function bindSectionFields(section) {
+  const fieldMap = {
+    client: ['clientName','clientDob','clientSex','clientPhone','clientEmail','clientAddress','clientCity','clientZip','clientTobacco','clientPregnant'],
+    household: ['maritalStatus','spouseName','spouseDob','spouseTobacco','spouseEmployment'],
+    business: ['businessName','businessStart','businessStructure','businessIndustry','grossIncomeRange','netIncome','otherIncome','householdAgi'],
+    current: ['currentCoverageType','currentCarrier','currentPlanName','currentPremium','currentDeductible','coverageEndDate','reasonLeaving'],
+    health: ['chronicConditions','medications','utilization','preferredProviders'],
+    share: ['faithAlignment','tobacco12mo','alcoholUse','acceptNonInsurance'],
+    prefs: ['dpcInterest','cashBenefitInterest','dentalNeeds','visionNeeds'],
+    finance: ['liquidSavings','retirementBalance','hdhpComfort','hasHsa','hasDisability'],
+    notes: ['dpcReferral','overrideRecommendation','strategyNotes']
+  };
+  const multiMap = {
+    current: ['sepTriggers'],
+    health: ['upcomingEvents'],
+    share: ['lifestyleFactors']
+  };
+  (fieldMap[section] || []).forEach(bindField);
+  (multiMap[section] || []).forEach(bindMultiCheck);
+  if (section === 'household') bindDependents();
+}
+
+// ============================================================
+// RENDER: RECOMMENDATION
+// ============================================================
+function renderRecommendation() {
+  const c = getCurrentClient();
+  if (!c) { state.view = 'dashboard'; return renderDashboard(); }
+  const reco = calculateRecommendation(c);
+  const pkg = PACKAGES[reco.package] || PACKAGES['B'];
+  const recoCode = reco.package.replace('-Family','');
+
+  return `
+    <div class="no-print" style="display:flex; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('dashboard')">← Dashboard</button>
+        <button class="btn btn-ghost btn-sm" onclick="reopenIntake()">Edit intake</button>
+      </div>
+      <div>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('onepager')">📄 Client one-pager</button>
+        <button class="btn btn-gold" onclick="window.print()">🖨 Print full report</button>
+      </div>
+    </div>
+
+    <div class="reco-hero">
+      <div class="reco-eyebrow">Recommended package</div>
+      <h1>${pkg.name}</h1>
+      <div class="reco-sub">${pkg.tag} — ${escapeHtml(c.clientName || 'Unnamed client')}</div>
+      <div class="reco-summary">
+        <div class="reco-summary-item">
+          <div class="reco-summary-label">Household income vs FPL</div>
+          <div class="reco-summary-value">${reco.fplPct}</div>
+        </div>
+        <div class="reco-summary-item">
+          <div class="reco-summary-label">Household size</div>
+          <div class="reco-summary-value">${reco.householdSize}</div>
+        </div>
+        <div class="reco-summary-item">
+          <div class="reco-summary-label">Subsidy eligible</div>
+          <div class="reco-summary-value">${reco.subsidyEligible ? 'Yes' : 'No'}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head"><h2>Strategy summary</h2></div>
+      <p style="font-size: 15px; color: var(--ink-soft); margin-bottom: 14px;">${pkg.description}</p>
+      <div class="report-meta">
+        <div class="report-meta-item">
+          <div class="lbl">Estimated monthly cost</div>
+          <div class="val">${pkg.monthly}</div>
+        </div>
+        <div class="report-meta-item">
+          <div class="lbl">Best fit profile</div>
+          <div class="val" style="font-weight: 400; font-size: 13px;">${pkg.fits.join(' • ')}</div>
+        </div>
+      </div>
+      <h3 style="margin-bottom: 10px;">Recommended components</h3>
+      <ul style="padding-left: 20px;">
+        ${pkg.components.map(comp => `<li style="margin-bottom: 4px; font-size: 14px;">${escapeHtml(comp)}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="section-head"><h2>Why this recommendation</h2></div>
+      <ul class="reasoning-list">
+        ${reco.reasoning.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+      </ul>
+    </div>
+
+    ${c.strategyNotes ? `
+      <div class="panel">
+        <div class="section-head"><h2>Producer strategy notes</h2></div>
+        <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${escapeHtml(c.strategyNotes)}</div>
+      </div>
+    ` : ''}
+
+    <div class="panel">
+      <div class="section-head"><h2>Three approaches compared</h2></div>
+      ${renderComparisonTable(recoCode)}
+    </div>
+
+    ${renderCostStack(c)}
+
+    <div class="disclosures">
+      <h4>Important disclosures</h4>
+      <p>Health sharing ministries are NOT insurance. They are voluntary cost-sharing arrangements with no legal guarantee of payment and no state guaranty fund. Most require a statement of faith and lifestyle requirements (no tobacco, limited alcohol). Pre-existing conditions are typically excluded or limited for 1–3 years.</p>
+      <p>Direct Primary Care (DPC) does not cover hospitalization, specialists, emergency room, surgery, or advanced imaging. DPC is your primary-care relationship — not catastrophic coverage. It must be paired with hospital coverage of some kind.</p>
+      <p>Hospital indemnity, accident, and critical illness policies are excepted-benefit (cash-pay) products. They are NOT minimum essential coverage and cannot replace major medical insurance.</p>
+      <p>Cost estimates shown are general 2026 ranges for the South Carolina market and will vary by age, ZIP code, family composition, and selected program or plan. Actual quotes are required for accurate pricing.</p>
+      <p>Tax treatment described is general; consult your CPA for advice specific to your business structure.</p>
+    </div>
+
+    <div class="sig-block">
+      ${renderSignaturePad(c, 'client', 'Client signature', c.clientName)}
+      ${(c.maritalStatus === 'married' || c.maritalStatus === 'domestic') && c.spouseName
+        ? renderSignaturePad(c, 'spouse', 'Spouse signature', c.spouseName)
+        : ''}
+      ${renderSignaturePad(c, 'producer', 'Producer signature', state.branding.agentName || '[Your Name]')}
+    </div>
+  `;
+}
+
+function renderSignaturePad(c, role, label, signerName) {
+  const fieldMap = {
+    client: 'signatureClient',
+    spouse: 'signatureSpouse',
+    producer: 'signatureProducer'
+  };
+  const saved = c[fieldMap[role]] || '';
+  const signedDate = c.signedAt ? formatDate(c.signedAt) : '';
+
+  if (saved) {
+    // Show saved signature
+    return `
+      <div class="sig-pad-section">
+        <h3>${escapeHtml(label)}</h3>
+        <div class="sig-pad-helper">${escapeHtml(signerName)}</div>
+        <div class="sig-display">
+          <img src="${saved}" alt="${escapeHtml(label)}" />
+          <div class="sig-display-meta">Signed ${signedDate} • Captured electronically</div>
+        </div>
+        <div class="sig-actions no-print">
+          <button class="btn btn-ghost btn-sm" onclick="clearSavedSig('${role}')">Clear &amp; re-sign</button>
+          <span class="sig-status saved">✓ Signed</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Show empty signature pad
+  return `
+    <div class="sig-pad-section">
+      <h3>${escapeHtml(label)}</h3>
+      <div class="sig-pad-helper">${escapeHtml(signerName)} — sign in the box below with mouse or finger</div>
+      <div class="sig-canvas-wrap">
+        <canvas id="sig-canvas-${role}" class="sig-canvas" width="800" height="160" data-sig-role="${role}"></canvas>
+        <div class="sig-canvas-placeholder">Sign here</div>
+      </div>
+      <div class="sig-actions no-print">
+        <button class="btn btn-ghost btn-sm" onclick="clearSig('${role}')">Clear</button>
+        <button class="btn btn-sm" onclick="saveSig('${role}')">Save signature</button>
+        <span class="sig-status" id="sig-status-${role}">Not signed</span>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// COMPARISON TABLE (used in recommendation & standalone view)
+// ============================================================
+function renderComparisonTable(recommendedPkg = null) {
+  const rows = [
+    { f: 'Monthly cost — single, age 40', a: '~$300–$500/mo', b: '~$500–$700/mo', c: '~$550–$900/mo (unsubsidized)' },
+    { f: 'Monthly cost — family of 4', a: '~$700–$1,100/mo', b: '~$1,400–$2,000/mo', c: '~$1,600–$2,800/mo unsubsidized' },
+    { f: 'Primary care', a: 'Unlimited via DPC', b: 'Unlimited via DPC', c: 'Network limited, copay or deductible' },
+    { f: 'Specialist visits', a: 'Pay cash; share reimburses if approved', b: 'Network specialists, subject to deductible', c: 'Network specialists, copay or deductible' },
+    { f: 'Hospital / ER / Surgery', a: 'Share-submit post-event (no guarantee)', b: 'ACA-protected; subject to deductible & OOP max', c: 'ACA-protected; subject to deductible & OOP max' },
+    { f: 'Prescriptions', a: 'Cost Plus Drugs, DPC dispensary', b: 'Plan formulary OR Cost Plus cash', c: 'Plan formulary, tiered copays' },
+    { f: 'Mental health', a: 'Pay cash for therapy', b: 'ACA-required coverage', c: 'ACA-required coverage' },
+    { f: 'Maternity', a: 'Covered IF joined pre-conception (varies)', b: 'ACA-required, subject to deductible', c: 'ACA-required, subject to deductible' },
+    { f: 'Pre-existing conditions', a: 'Limited or excluded for 1–3 years', b: 'Fully covered, no waiting', c: 'Fully covered, no waiting' },
+    { f: 'Network restrictions', a: 'None — cash anywhere', b: 'Network required for full benefit', c: 'Network required for full benefit' },
+    { f: 'Annual out-of-pocket max', a: 'No legal max — varies', b: '2026: $8,500 single / $17,000 family', c: '2026: $8,500 single / $17,000 family' },
+    { f: 'Tax treatment', a: 'Share NOT §162(l) deductible; no HSA', b: 'Premium §162(l) deductible + HSA double-deduction', c: 'Premium §162(l); HSA only if HDHP' },
+    { f: 'Best fit for', a: 'Healthy, faith-aligned, above subsidy cliff', b: 'Self-employed wanting real insurance + DPC', c: 'Anyone under 400% FPL or with pre-ex' },
+    { f: 'Biggest drawback', a: 'Not insurance — no legal guarantee', b: 'Premium high without subsidy', c: 'Less primary-care access, network friction' }
+  ];
+
+  const pkgMap = { 'A': 'a', 'B': 'b', 'B-Family': 'b', 'C': 'c' };
+  const recCol = recommendedPkg ? pkgMap[recommendedPkg] : null;
+
+  return `
+    <table class="compare-table">
+      <thead>
+        <tr class="recommended-header">
+          <th class="feature-col">Feature</th>
+          <th class="${recCol==='a'?'recommended':''}">A: DPC + Health Share</th>
+          <th class="${recCol==='b'?'recommended':''}">B: DPC + Bronze HSA ACA</th>
+          <th class="${recCol==='c'?'recommended':''}">C: Traditional ACA</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr>
+            <td class="feature-label">${r.f}</td>
+            <td class="${recCol==='a'?'recommended':''}">${r.a}</td>
+            <td class="${recCol==='b'?'recommended':''}">${r.b}</td>
+            <td class="${recCol==='c'?'recommended':''}">${r.c}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderComparisonView() {
+  return `
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); font-weight: 600;">Reference</div>
+        <h1>Three approaches to building coverage</h1>
+        <p style="color: var(--ink-soft); margin-top: 6px;">Side-by-side comparison for entrepreneurs and self-employed families.</p>
+      </div>
+      <button class="btn btn-ghost btn-sm no-print" onclick="window.print()">🖨 Print</button>
+    </div>
+    <div class="panel">
+      ${renderComparisonTable()}
+    </div>
+    <div class="disclosures">
+      <h4>Important disclosures</h4>
+      <p>Health sharing ministries are NOT insurance. No legal guarantee of payment, no state guaranty fund. Most require a statement of faith and lifestyle requirements. Pre-existing conditions typically excluded or limited.</p>
+      <p>Direct Primary Care does not cover hospitalization, specialists, emergency room, surgery, or advanced imaging.</p>
+      <p>Hospital indemnity, accident, and critical illness policies are excepted-benefit products — NOT minimum essential coverage.</p>
+      <p>Short-term limited-duration insurance is capped at 4 months total under federal rules effective Sept 2024.</p>
+      <p>Cost estimates are general 2026 ranges for the South Carolina market.</p>
+    </div>
+  `;
+}
+
+function renderHelp() {
+  return `
+    <div style="margin-bottom: 24px;">
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); font-weight: 600;">Help</div>
+      <h1>Using this tool</h1>
+    </div>
+
+    <div class="panel">
+      <h2>Quick start</h2>
+      <ol style="padding-left: 22px; margin-top: 10px;">
+        <li style="margin-bottom: 8px;"><strong>Dashboard</strong> shows all your client records. Click "+ New client intake" to start.</li>
+        <li style="margin-bottom: 8px;"><strong>Intake form</strong> has 9 sections. Move between them using the tabs at the top. Everything auto-saves as you type.</li>
+        <li style="margin-bottom: 8px;"><strong>Generate recommendation</strong> when finished — the engine evaluates income vs FPL, health profile, lifestyle, and preferences to pick a package.</li>
+        <li style="margin-bottom: 8px;"><strong>Print client report</strong> produces a clean PDF-ready summary with the recommendation, comparison, disclosures, and signature lines.</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2>Cost stack calculator</h2>
+      <p style="margin-bottom: 10px;">After generating a recommendation, scroll to <strong>Monthly cost stack calculator</strong>. Pre-populated 2026 estimates are shown for each component (DPC, health share or ACA, dental, vision, indemnity, etc.). Edit any line item to refine for this client — the total updates live and saves automatically.</p>
+      <p style="margin-bottom: 10px;">Add custom line items with <strong>+ Add line item</strong>. Remove items with the × button. <strong>Reset to defaults</strong> restores the standard 2026 estimates if you want a fresh start.</p>
+      <p>The comparison panel at the bottom shows the monthly difference vs. an unsubsidized ACA Gold plan. This is the number to walk through with the client — "Here is what you would pay either way."</p>
+    </div>
+
+    <div class="panel">
+      <h2>Client one-pager</h2>
+      <p style="margin-bottom: 10px;">From the recommendation view, click <strong>📄 Client one-pager</strong> to generate a plain-language single-page summary designed for the client to take home. It shows the monthly cost, what's included, what's excluded, how it works in practice, and next steps.</p>
+      <p>Print this for clients who prefer a simple takeaway over the full technical report. Both documents are produced from the same client record.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Reference documents</h2>
+      <p style="margin-bottom: 10px;">Two standalone HTML files were delivered alongside this tool:</p>
+      <ul style="margin: 0 0 10px 20px;">
+        <li style="margin-bottom: 4px;"><strong>Health share comparison</strong> — side-by-side reference for CHM, Samaritan, Sedera, and Zion HealthShare with 2026 pricing and program details</li>
+        <li><strong>DPC directory</strong> — direct primary care practices in the Pee Dee region (Florence, Hartsville, Darlington, Myrtle Beach) with contact and pricing</li>
+      </ul>
+      <p>Save these alongside the coverage tool. Both are printable and self-contained.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Medication entries</h2>
+      <p style="margin-bottom: 10px;">In the Health profile section, click <strong>+ Add medication</strong> to enter prescriptions one at a time. As you type the name, suggestions appear from a database of ~280 commonly prescribed medications (both generic and brand names) so spellings are accurate.</p>
+      <p style="margin-bottom: 10px;">You can also type a custom name not in the database — the autocomplete is a helper, not a restriction.</p>
+      <p>Use the "Additional medication notes" field for over-the-counter products, supplements, or anything not on a prescription.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Digital signatures</h2>
+      <p style="margin-bottom: 10px;">On the recommendation page, three signature pads appear (client, spouse if applicable, and producer). Sign with mouse on a desktop or finger on a tablet/phone, then click <strong>Save signature</strong>.</p>
+      <p style="margin-bottom: 10px;">Signatures are embedded as images in the client record and appear on the printed report along with the date signed. To re-sign, click <strong>Clear &amp; re-sign</strong> on any saved signature.</p>
+      <p>Tip: For client meetings, a touchscreen tablet works best. The signature pad responds to finger or stylus.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Data &amp; privacy</h2>
+      <p style="margin-bottom: 10px;">All client data is stored in <em>this browser only</em>. Nothing is transmitted anywhere. If you clear your browser data or use a different browser/device, you will not see your records.</p>
+      <p style="margin-bottom: 10px;"><strong>Export backup</strong> downloads a JSON file with all your client records. Keep this somewhere safe — you can re-import it on a new device or after clearing data.</p>
+      <p><strong>Import backup</strong> restores from a JSON file. Existing records with matching IDs are overwritten; new records are added.</p>
+    </div>
+
+    <div class="panel">
+      <h2>How recommendations are calculated</h2>
+      <p style="margin-bottom: 10px;">The engine uses a decision tree based on:</p>
+      <ul style="padding-left: 22px;">
+        <li style="margin-bottom: 6px;"><strong>Household income vs 400% FPL</strong> — determines subsidy eligibility</li>
+        <li style="margin-bottom: 6px;"><strong>Chronic conditions or heavy utilization</strong> — favors real insurance with pre-existing protection</li>
+        <li style="margin-bottom: 6px;"><strong>Faith alignment and lifestyle</strong> — determines health share viability</li>
+        <li style="margin-bottom: 6px;"><strong>Financial cushion</strong> — required for high-deductible / health-share strategies</li>
+        <li style="margin-bottom: 6px;"><strong>Family composition</strong> — triggers Business Family package or family-glitch opportunity</li>
+        <li style="margin-bottom: 6px;"><strong>DPC interest</strong> — shifts choice between Package B and Package C</li>
+      </ul>
+      <p style="margin-top: 10px;">You can override the recommendation in Section 9 (Producer notes) if your professional judgment differs.</p>
+    </div>
+
+    <div class="panel">
+      <h2>2026 key numbers</h2>
+      <div class="grid-2">
+        <div>
+          <h3>FPL thresholds (400% cliff)</h3>
+          <ul style="padding-left: 18px; margin-top: 6px;">
+            <li>Single: $62,600</li>
+            <li>Couple: $84,600</li>
+            <li>Family of 3: $106,600</li>
+            <li>Family of 4: $128,600</li>
+          </ul>
+        </div>
+        <div>
+          <h3>HSA &amp; HDHP limits</h3>
+          <ul style="padding-left: 18px; margin-top: 6px;">
+            <li>HSA contribution: $4,400 single / $8,750 family</li>
+            <li>HDHP minimum deductible: $1,700 / $3,400</li>
+            <li>OOP max: $8,500 single / $17,000 family</li>
+            <li>ACA "affordability" threshold: 9.96%</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Branding</h2>
+      <p>Click the bracketed fields in the footer to enter your agency name, your name, phone, and email. These appear on printed client reports.</p>
+    </div>
+  `;
+}
+
+// ============================================================
+// MAIN RENDER
+// ============================================================
+function render() {
+  const main = document.getElementById('main');
+  let html = '';
+
+  // Highlight active nav tab
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  const navId = 'nav-' + (state.view === 'intake' || state.view === 'recommendation' ? 'dashboard' : state.view);
+  const navBtn = document.getElementById(navId);
+  if (navBtn) navBtn.classList.add('active');
+
+  switch(state.view) {
+    case 'dashboard':     html = renderDashboard(); break;
+    case 'intake':        html = renderIntake(); break;
+    case 'recommendation': html = renderRecommendation(); break;
+    case 'onepager': html = renderOnepager(); break;
+    case 'comparison':    html = renderComparisonView(); break;
+    case 'help':          html = renderHelp(); break;
+    default:              html = renderDashboard();
+  }
+
+  main.innerHTML = html;
+
+  // Bind events based on view
+  if (state.view === 'intake') {
+    bindSectionFields(state.intakeSection);
+  }
+  if (state.view === 'recommendation') {
+    // Initialize signature pads for any unsigned roles
+    const c = getCurrentClient();
+    if (c) {
+      setTimeout(() => {
+        if (!c.signatureClient) initSignaturePad('client');
+        if ((c.maritalStatus === 'married' || c.maritalStatus === 'domestic') && c.spouseName && !c.signatureSpouse) {
+          initSignaturePad('spouse');
+        }
+        if (!c.signatureProducer) initSignaturePad('producer');
+      }, 50);
+    }
+  }
+  bindBranding();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadData();
+render();
+</script>
+</body>
+</html>
